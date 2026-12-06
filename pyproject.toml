@@ -26,6 +26,10 @@ dependencies = [
 Homepage = "https://github.com/i2mint/pdfdol"
 
 [project.optional-dependencies]
+# img2pdf: lossless backend of epub_images_to_pdf (reportlab, already a dependency, is the default)
+epub = [
+    "img2pdf",
+]
 figures = [
     "pymupdf",
 ]
