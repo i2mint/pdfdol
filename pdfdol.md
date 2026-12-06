@@ -1,4 +1,4 @@
-> built 2026-11-26 17:31 UTC from a6e425e (master) · pdfdol 0.1.38. Details: build_info.json
+> built 2026-12-06 07:07 UTC from d7b0d46 (master) · pdfdol 0.1.39. Details: build_info.json
 
 # index.html.md
 
@@ -114,6 +114,19 @@ from pdfdol import get_pdf
 pdf_bytes = get_pdf("book.epub")                     # returns PDF bytes
 get_pdf("book.epub", egress="book.pdf")              # saves to file
 ```
+
+### EPUBs made of page images (scores, comics, scans): no Calibre needed
+
+Many epubs are just one full-resolution image per page. Calibre reflows those and PyMuPDF cuts the images across pages, so pdfdol reads the book’s structure instead: the spine gives the order, each image becomes one PDF page at its native size, and the table of contents becomes the PDF outline.
+
+```python
+from pdfdol import epub_images_to_pdf, is_image_epub
+
+if is_image_epub("score.epub"):
+    pdf_bytes = epub_images_to_pdf("score.epub")   # path or bytes in, PDF bytes out
+```
+
+`get_pdf("score.epub")` and the other epub routes do this on their own when the book is page images, and fall back to Calibre for a text book (`epub_to_pdf` is that choice). It needs nothing beyond pdfdol’s dependencies; `pip install "pdfdol[epub]"` adds img2pdf, which embeds every image format untouched (`backend="img2pdf"`, picked by default when installed). Options: `outline=False`, `dpi=` (default: each image’s own resolution, else one pixel per point).
 
 ### What cannot be converted
 
@@ -526,6 +539,110 @@ each section using [`download_articles()`](_autosummary/pdfdol.download.html.md#
   [*dict*](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
 
+# _autosummary/pdfdol.epub.html.md
+
+# pdfdol.epub
+
+Epub to PDF without Calibre, for epubs that are pages of images.
+
+Music scores, comics and scanned books often ship as an epub whose XHTML files each wrap
+one full-resolution page image. Calibre’s `ebook-convert` reflows such a book, and
+PyMuPDF’s `convert_to_pdf` cuts the images across page breaks. This module reads the
+book’s *structure* instead: the OPF spine gives the reading order, each spine document
+names its image(s), and every image becomes one PDF page at its native pixel size. The
+table of contents (EPUB 3 `nav` or EPUB 2 `ncx`) becomes the PDF outline.
+
+- [`epub_images_to_pdf()`](_autosummary/pdfdol.epub.html.md#pdfdol.epub.epub_images_to_pdf) — the conversion: `path or bytes -> PDF bytes`.
+- [`is_image_epub()`](_autosummary/pdfdol.epub.html.md#pdfdol.epub.is_image_epub) — whether an epub is mostly page images (a cheap check).
+- [`epub_to_pdf()`](_autosummary/pdfdol.epub.html.md#pdfdol.epub.epub_to_pdf) — the image route when the epub is image-based, else Calibre.
+
+Needs nothing beyond pdfdol’s own dependencies (reportlab embeds a JPEG as is, and
+Pillow, which reportlab brings, decodes the rest). `backend="img2pdf"` (the `epub`
+extra) is the lossless alternative for every format; `"auto"` uses it when installed.
+
+```pycon
+>>> _resolve("OEBPS/text/p1.xhtml", "../images/p%201.png")
+'OEBPS/images/p 1.png'
+```
+
+### Functions
+
+| [`epub_images_to_pdf`](_autosummary/pdfdol.epub.html.md#pdfdol.epub.epub_images_to_pdf)(source, \*[, outline, ...])   | An image-based epub (path or bytes) as PDF bytes: one image per page, in spine order.                                                                                                                                                                                                            |
+|---------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`epub_to_pdf`](_autosummary/pdfdol.epub.html.md#pdfdol.epub.epub_to_pdf)(source, \*\*image_options)           | PDF bytes for an epub: pages of images through [`epub_images_to_pdf()`](_autosummary/pdfdol.epub.html.md#pdfdol.epub.epub_images_to_pdf), any other epub through Calibre's `ebook-convert` ([`pdfdol.tools.ebook_convert_to_pdf()`](_autosummary/pdfdol.tools.html.md#pdfdol.tools.ebook_convert_to_pdf)). |
+| [`is_image_epub`](_autosummary/pdfdol.epub.html.md#pdfdol.epub.is_image_epub)(source, \*[, max_text_fraction])   | Whether *source* (path or bytes) is a book of page images rather than text.                                                                                                                                                                                                                      |
+| [`read_layout`](_autosummary/pdfdol.epub.html.md#pdfdol.epub.read_layout)(source)                              | Read an epub's spine, image pages and table of contents (no image is decoded).                                                                                                                                                                                                                   |
+
+### Classes
+
+| [`EpubLayout`](_autosummary/pdfdol.epub.html.md#pdfdol.epub.EpubLayout)([pages, toc, first_page_of, ...])   | What the epub's structure says: its image pages and its contents.   |
+|-------------------------------------------------------------------------------------------------|---------------------------------------------------------------------|
+| [`ImagePage`](_autosummary/pdfdol.epub.html.md#pdfdol.epub.ImagePage)(path, document)                      | One image page: where it is in the zip, the document that names it. |
+
+### *class* pdfdol.epub.EpubLayout(pages=list(), toc=list(), first_page_of=dict(), n_documents=0, n_text_documents=0)
+
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+
+What the epub’s structure says: its image pages and its contents.
+
+#### first_page_of *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [int](https://docs.python.org/3/builtins/functions.html#int)]*
+
+spine document path -> index of the first image page it holds
+
+#### toc *: [list](https://docs.python.org/3/builtins/stdtypes.html#list)[[tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[int](https://docs.python.org/3/builtins/functions.html#int), [str](https://docs.python.org/3/builtins/stdtypes.html#str), [str](https://docs.python.org/3/builtins/stdtypes.html#str)]]*
+
+`(depth, title, document path)`; depth 0 is a top-level entry
+
+### *class* pdfdol.epub.ImagePage(path, document)
+
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+
+One image page: where it is in the zip, the document that names it.
+
+### pdfdol.epub.epub_images_to_pdf(source, , outline=True, backend='auto', dpi=None)
+
+An image-based epub (path or bytes) as PDF bytes: one image per page, in spine order.
+
+* **Parameters:**
+  * **source** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path), [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes), [`bytearray`](https://docs.python.org/3/builtins/stdtypes.html#bytearray)]) – A path to the `.epub` or its bytes.
+  * **outline** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Carry the epub’s table of contents (EPUB 3 `nav`, else EPUB 2 `ncx`)
+    over as the PDF outline; entries that name no image page are left out.
+  * **backend** ([`Literal`](https://docs.python.org/3/library/typing.html#typing.Literal)[`'auto'`, `'img2pdf'`, `'reportlab'`]) – `"reportlab"` (a pdfdol dependency; embeds a JPEG untouched, re-encodes
+    other formats losslessly), `"img2pdf"` (the `epub` extra; embeds every
+    format untouched), or `"auto"`: img2pdf when installed, else reportlab.
+  * **dpi** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]) – Lay pages out at this resolution. Default: each image’s own, else 72
+    (one pixel is one point), so a page is its image at native size.
+* **Raises:**
+  [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – when the epub holds no image pages (use Calibre for a text book).
+* **Return type:**
+  [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes)
+
+### pdfdol.epub.epub_to_pdf(source, \*\*image_options)
+
+PDF bytes for an epub: pages of images through [`epub_images_to_pdf()`](_autosummary/pdfdol.epub.html.md#pdfdol.epub.epub_images_to_pdf), any
+other epub through Calibre’s `ebook-convert` ([`pdfdol.tools.ebook_convert_to_pdf()`](_autosummary/pdfdol.tools.html.md#pdfdol.tools.ebook_convert_to_pdf)).
+
+* **Return type:**
+  [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes)
+
+### pdfdol.epub.is_image_epub(source, , max_text_fraction=0.1)
+
+Whether *source* (path or bytes) is a book of page images rather than text.
+
+True when it has image pages and at most *max_text_fraction* of its spine documents
+hold more than `DFLT_MAX_PAGE_TEXT_CHARS` characters of text.
+
+* **Return type:**
+  [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
+
+### pdfdol.epub.read_layout(source)
+
+Read an epub’s spine, image pages and table of contents (no image is decoded).
+
+* **Return type:**
+  [`EpubLayout`](_autosummary/pdfdol.epub.html.md#pdfdol.epub.EpubLayout)
+
+
 # _autosummary/pdfdol.figures.html.md
 
 # pdfdol.figures
@@ -802,6 +919,7 @@ Data Object Layers for PDF data.
 | [`checks`](_autosummary/pdfdol.checks.html.md#module-pdfdol.checks)     | Checks that verify a PDF, rather than looking at a few of its pages.                    |
 | [`chromium`](_autosummary/pdfdol.chromium.html.md#module-pdfdol.chromium) | Headless Chromium engine: print web pages designed for the screen.                      |
 | [`download`](_autosummary/pdfdol.download.html.md#module-pdfdol.download) | Download PDF articles from markdown-formatted text.                                     |
+| [`epub`](_autosummary/pdfdol.epub.html.md#module-pdfdol.epub)         | Epub to PDF without Calibre, for epubs that are pages of images.                        |
 | [`figures`](_autosummary/pdfdol.figures.html.md#module-pdfdol.figures)   | Crop a figure or table out of a PDF by its caption, and locate a quoted passage.        |
 | [`tools`](_autosummary/pdfdol.tools.html.md#module-pdfdol.tools)       | Pdf Tools.                                                                              |
 | [`util`](_autosummary/pdfdol.util.html.md#module-pdfdol.util)         | Utils for pdfdol                                                                        |
@@ -1220,7 +1338,7 @@ Remove empty pages from a PDF file.
 
 # About this build
 
-This documentation was built on **2026-11-26 17:31 UTC** from commit <a href="https://github.com/i2mint/pdfdol/commit/a6e425e996cbca5e1970bf5c4a6bd4152cb3dd8c"><code>a6e425e</code></a> on branch <code>master</code>, for **pdfdol 0.1.38** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-06 07:07 UTC** from commit <a href="https://github.com/i2mint/pdfdol/commit/d7b0d46a174f41817b3062e66904980b4f2f556c"><code>d7b0d46</code></a> on branch <code>master</code>, for **pdfdol 0.1.39** (from <code>pyproject.toml</code>).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -1229,7 +1347,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                                                                                                                                      |
 |---------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/i2mint/pdfdol/commit/a6e425e996cbca5e1970bf5c4a6bd4152cb3dd8c"><code>a6e425e996cbca5e1970bf5c4a6bd4152cb3dd8c</code></a> |
+| Commit              | <a href="https://github.com/i2mint/pdfdol/commit/d7b0d46a174f41817b3062e66904980b4f2f556c"><code>d7b0d46a174f41817b3062e66904980b4f2f556c</code></a> |
 | Branch              | <code>master</code>                                                                                                                                  |
 | Tags at this commit | none                                                                                                                                                 |
 | Working tree        | clean                                                                                                                                                |
@@ -1240,15 +1358,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>i2mint/pdfdol</code>                                                                 |
-| Run          | <a href="https://github.com/i2mint/pdfdol/actions/runs/45868312645">45868312645</a>        |
+| Run          | <a href="https://github.com/i2mint/pdfdol/actions/runs/47621131685">47621131685</a>        |
 | Ref          | <code>refs/heads/master</code>                                                             |
-| Event commit | <code>a6e425e996cbca5e1970bf5c4a6bd4152cb3dd8c</code> (in the history of the built commit) |
+| Event commit | <code>d7b0d46a174f41817b3062e66904980b4f2f556c</code> (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.25  |
+| epythet  | 0.2.26  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -1267,14 +1385,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/pdfdol/0.1.38/">0.1.38</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/pdfdol/0.1.39/">0.1.39</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/pdfdol && cd pdfdol
-git checkout a6e425e996cbca5e1970bf5c4a6bd4152cb3dd8c
-pip install "epythet==0.2.25"
+git checkout d7b0d46a174f41817b3062e66904980b4f2f556c
+pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

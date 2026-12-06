@@ -15,6 +15,7 @@
    checks
    chromium
    download
+   epub
    figures
    tools
    util

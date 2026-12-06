@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=50f64db7"></script>
+    <script src="_static/documentation_options.js?v=f48ec9ae"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.38" />
+  <meta name="docsearch:version" content="0.1.39" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -441,6 +441,17 @@
 <span class="n">get_pdf</span><span class="p">(</span><span class="s2">"book.epub"</span><span class="p">,</span> <span class="n">egress</span><span class="o">=</span><span class="s2">"book.pdf"</span><span class="p">)</span>              <span class="c1"># saves to file</span>
 </pre></div>
 </div>
+<section id="epubs-made-of-page-images-scores-comics-scans-no-calibre-needed">
+<h3>EPUBs made of page images (scores, comics, scans): no Calibre needed<a class="headerlink" href="#epubs-made-of-page-images-scores-comics-scans-no-calibre-needed" title="Link to this heading">#</a></h3>
+<p>Many epubs are just one full-resolution image per page. Calibre reflows those and PyMuPDF cuts the images across pages, so pdfdol reads the book’s structure instead: the spine gives the order, each image becomes one PDF page at its native size, and the table of contents becomes the PDF outline.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pdfdol</span><span class="w"> </span><span class="kn">import</span> <span class="n">epub_images_to_pdf</span><span class="p">,</span> <span class="n">is_image_epub</span>
+
+<span class="k">if</span> <span class="n">is_image_epub</span><span class="p">(</span><span class="s2">"score.epub"</span><span class="p">):</span>
+    <span class="n">pdf_bytes</span> <span class="o">=</span> <span class="n">epub_images_to_pdf</span><span class="p">(</span><span class="s2">"score.epub"</span><span class="p">)</span>   <span class="c1"># path or bytes in, PDF bytes out</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">get_pdf(&quot;score.epub&quot;)</span></code> and the other epub routes do this on their own when the book is page images, and fall back to Calibre for a text book (<code class="docutils literal notranslate"><span class="pre">epub_to_pdf</span></code> is that choice). It needs nothing beyond pdfdol’s dependencies; <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;pdfdol[epub]&quot;</span></code> adds img2pdf, which embeds every image format untouched (<code class="docutils literal notranslate"><span class="pre">backend=&quot;img2pdf&quot;</span></code>, picked by default when installed). Options: <code class="docutils literal notranslate"><span class="pre">outline=False</span></code>, <code class="docutils literal notranslate"><span class="pre">dpi=</span></code> (default: each image’s own resolution, else one pixel per point).</p>
+</section>
 <section id="what-cannot-be-converted">
 <h3>What cannot be converted<a class="headerlink" href="#what-cannot-be-converted" title="Link to this heading">#</a></h3>
 <p>DRM-protected ebooks (Amazon KFX/AZW, Adobe-DRM EPUB) are encrypted, so neither Calibre nor pdfdol can read them; the DRM has to be removed first, where you are legally entitled to do so. Image-only sources (CBZ/CBR, DJVU, scanned PDF) do convert, but carry no text layer – extracting their words needs OCR, which pdfdol does not do.</p>
@@ -486,7 +497,7 @@
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-11-26 17:31 UTC from <a href="https://github.com/i2mint/pdfdol/commit/a6e425e996cbca5e1970bf5c4a6bd4152cb3dd8c">a6e425e</a> (master) · pdfdol 0.1.38 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-06 07:07 UTC from <a href="https://github.com/i2mint/pdfdol/commit/d7b0d46a174f41817b3062e66904980b4f2f556c">d7b0d46</a> (master) · pdfdol 0.1.39 · <a href="about-this-build.html">about this build</a></p>
 
                 </article>
               
@@ -530,6 +541,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pdf-stores">Pdf “Stores”</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#figures-tables-and-quoted-passages-optional-pymupdf">Figures, tables and quoted passages (optional PyMuPDF)</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#converting-ebooks-and-documents-to-pdf-optional-calibre-integration">Converting ebooks and documents to PDF (optional Calibre integration)</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#epubs-made-of-page-images-scores-comics-scans-no-calibre-needed">EPUBs made of page images (scores, comics, scans): no Calibre needed</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#what-cannot-be-converted">What cannot be converted</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#custom-converters">Custom converters</a></li>
 </ul>

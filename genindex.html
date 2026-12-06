@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=50f64db7"></script>
+    <script src="_static/documentation_options.js?v=f48ec9ae"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.38" />
+  <meta name="docsearch:version" content="0.1.39" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -770,11 +770,17 @@ window.runMermaid = runMermaid;</script>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="_autosummary/pdfdol.tools.html#pdfdol.tools.ebook_convert_to_pdf">ebook_convert_to_pdf() (in module pdfdol.tools)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="_autosummary/pdfdol.util.html#pdfdol.util.ensure_pages">ensure_pages() (in module pdfdol.util)</a>
 </li>
       <li><a href="_autosummary/pdfdol.bundle.html#pdfdol.bundle.Entry">Entry (class in pdfdol.bundle)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="_autosummary/pdfdol.epub.html#pdfdol.epub.epub_images_to_pdf">epub_images_to_pdf() (in module pdfdol.epub)</a>
+</li>
+      <li><a href="_autosummary/pdfdol.epub.html#pdfdol.epub.epub_to_pdf">epub_to_pdf() (in module pdfdol.epub)</a>
+</li>
+      <li><a href="_autosummary/pdfdol.epub.html#pdfdol.epub.EpubLayout">EpubLayout (class in pdfdol.epub)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -793,6 +799,8 @@ window.runMermaid = runMermaid;</script>
       <li><a href="_autosummary/pdfdol.tools.html#pdfdol.tools.find_ebook_convert">find_ebook_convert() (in module pdfdol.tools)</a>
 </li>
       <li><a href="_autosummary/pdfdol.figures.html#pdfdol.figures.find_passage">find_passage() (in module pdfdol.figures)</a>
+</li>
+      <li><a href="_autosummary/pdfdol.epub.html#pdfdol.epub.EpubLayout.first_page_of">first_page_of (pdfdol.epub.EpubLayout attribute)</a>
 </li>
       <li><a href="_autosummary/pdfdol.bundle.html#pdfdol.bundle.fit_pdf_to_page">fit_pdf_to_page() (in module pdfdol.bundle)</a>
 </li>
@@ -822,10 +830,14 @@ window.runMermaid = runMermaid;</script>
 <h2 id="I">I</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="_autosummary/pdfdol.util.html#pdfdol.util.is_page_empty">is_page_empty() (in module pdfdol.util)</a>
+      <li><a href="_autosummary/pdfdol.epub.html#pdfdol.epub.ImagePage">ImagePage (class in pdfdol.epub)</a>
+</li>
+      <li><a href="_autosummary/pdfdol.epub.html#pdfdol.epub.is_image_epub">is_image_epub() (in module pdfdol.epub)</a>
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="_autosummary/pdfdol.util.html#pdfdol.util.is_page_empty">is_page_empty() (in module pdfdol.util)</a>
+</li>
       <li><a href="_autosummary/pdfdol.figures.html#pdfdol.figures.is_scanned">is_scanned() (in module pdfdol.figures)</a>
 </li>
   </ul></td>
@@ -861,6 +873,8 @@ window.runMermaid = runMermaid;</script>
         <li><a href="_autosummary/pdfdol.chromium.html#module-pdfdol.chromium">pdfdol.chromium</a>
 </li>
         <li><a href="_autosummary/pdfdol.download.html#module-pdfdol.download">pdfdol.download</a>
+</li>
+        <li><a href="_autosummary/pdfdol.epub.html#module-pdfdol.epub">pdfdol.epub</a>
 </li>
         <li><a href="_autosummary/pdfdol.figures.html#module-pdfdol.figures">pdfdol.figures</a>
 </li>
@@ -952,6 +966,13 @@ window.runMermaid = runMermaid;</script>
 </li>
       </ul></li>
       <li>
+    pdfdol.epub
+
+      <ul>
+        <li><a href="_autosummary/pdfdol.epub.html#module-pdfdol.epub">module</a>
+</li>
+      </ul></li>
+      <li>
     pdfdol.figures
 
       <ul>
@@ -984,12 +1005,14 @@ window.runMermaid = runMermaid;</script>
 <h2 id="R">R</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="_autosummary/pdfdol.tools.html#pdfdol.tools.register_format_converter">register_format_converter() (in module pdfdol.tools)</a>
+      <li><a href="_autosummary/pdfdol.epub.html#pdfdol.epub.read_layout">read_layout() (in module pdfdol.epub)</a>
 </li>
-      <li><a href="_autosummary/pdfdol.util.html#pdfdol.util.remove_empty_pages">remove_empty_pages() (in module pdfdol.util)</a>
+      <li><a href="_autosummary/pdfdol.tools.html#pdfdol.tools.register_format_converter">register_format_converter() (in module pdfdol.tools)</a>
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="_autosummary/pdfdol.util.html#pdfdol.util.remove_empty_pages">remove_empty_pages() (in module pdfdol.util)</a>
+</li>
       <li><a href="_autosummary/pdfdol.bundle.html#pdfdol.bundle.render_contents_pdf">render_contents_pdf() (in module pdfdol.bundle)</a>
 </li>
       <li><a href="_autosummary/pdfdol.bundle.html#pdfdol.bundle.resolve_page_size">resolve_page_size() (in module pdfdol.bundle)</a>
@@ -1022,6 +1045,8 @@ window.runMermaid = runMermaid;</script>
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="_autosummary/pdfdol.epub.html#pdfdol.epub.EpubLayout.toc">toc (pdfdol.epub.EpubLayout attribute)</a>
+</li>
       <li><a href="_autosummary/pdfdol.bundle.html#pdfdol.bundle.TocRenderer">TocRenderer (in module pdfdol.bundle)</a>
 </li>
   </ul></td>

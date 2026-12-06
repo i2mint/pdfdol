@@ -1,36 +1,36 @@
 {
   "schema_version": 1,
-  "built_at": "2026-11-26T17:31:51Z",
+  "built_at": "2026-12-06T07:07:18Z",
   "package": {
     "name": "pdfdol",
-    "version": "0.1.38",
+    "version": "0.1.39",
     "display_name": "pdfdol",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "a6e425e996cbca5e1970bf5c4a6bd4152cb3dd8c",
-    "short_commit": "a6e425e",
+    "commit": "d7b0d46a174f41817b3062e66904980b4f2f556c",
+    "short_commit": "d7b0d46",
     "branch": "master",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/i2mint/pdfdol",
-    "commit_url": "https://github.com/i2mint/pdfdol/commit/a6e425e996cbca5e1970bf5c4a6bd4152cb3dd8c",
+    "commit_url": "https://github.com/i2mint/pdfdol/commit/d7b0d46a174f41817b3062e66904980b4f2f556c",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "i2mint/pdfdol",
-    "sha": "a6e425e996cbca5e1970bf5c4a6bd4152cb3dd8c",
+    "sha": "d7b0d46a174f41817b3062e66904980b4f2f556c",
     "sha_in_history": true,
     "ref": "refs/heads/master",
     "ref_name": "master",
-    "run_id": "45868312645",
-    "run_url": "https://github.com/i2mint/pdfdol/actions/runs/45868312645",
+    "run_id": "47621131685",
+    "run_url": "https://github.com/i2mint/pdfdol/actions/runs/47621131685",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.25",
+    "epythet": "0.2.26",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
     "python": "3.12.16"
@@ -55,16 +55,16 @@
     "docs_dir": "docsrc"
   },
   "site": {
-    "modules_documented": 9,
-    "objects_documented": 51
+    "modules_documented": 10,
+    "objects_documented": 59
   },
   "pypi": {
     "checked": true,
-    "latest": "0.1.38",
+    "latest": "0.1.39",
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/i2mint/pdfdol && cd pdfdol\ngit checkout a6e425e996cbca5e1970bf5c4a6bd4152cb3dd8c\npip install \"epythet==0.2.25\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/i2mint/pdfdol && cd pdfdol\ngit checkout d7b0d46a174f41817b3062e66904980b4f2f556c\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,

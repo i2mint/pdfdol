@@ -2,7 +2,7 @@
 
 # About this build
 
-This documentation was built on **2026-11-26 17:31 UTC** from commit <a href="https://github.com/i2mint/pdfdol/commit/a6e425e996cbca5e1970bf5c4a6bd4152cb3dd8c"><code>a6e425e</code></a> on branch <code>master</code>, for **pdfdol 0.1.38** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-06 07:07 UTC** from commit <a href="https://github.com/i2mint/pdfdol/commit/d7b0d46a174f41817b3062e66904980b4f2f556c"><code>d7b0d46</code></a> on branch <code>master</code>, for **pdfdol 0.1.39** (from <code>pyproject.toml</code>).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -11,7 +11,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                                                                                                                                      |
 |---------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/i2mint/pdfdol/commit/a6e425e996cbca5e1970bf5c4a6bd4152cb3dd8c"><code>a6e425e996cbca5e1970bf5c4a6bd4152cb3dd8c</code></a> |
+| Commit              | <a href="https://github.com/i2mint/pdfdol/commit/d7b0d46a174f41817b3062e66904980b4f2f556c"><code>d7b0d46a174f41817b3062e66904980b4f2f556c</code></a> |
 | Branch              | <code>master</code>                                                                                                                                  |
 | Tags at this commit | none                                                                                                                                                 |
 | Working tree        | clean                                                                                                                                                |
@@ -22,15 +22,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>i2mint/pdfdol</code>                                                                 |
-| Run          | <a href="https://github.com/i2mint/pdfdol/actions/runs/45868312645">45868312645</a>        |
+| Run          | <a href="https://github.com/i2mint/pdfdol/actions/runs/47621131685">47621131685</a>        |
 | Ref          | <code>refs/heads/master</code>                                                             |
-| Event commit | <code>a6e425e996cbca5e1970bf5c4a6bd4152cb3dd8c</code> (in the history of the built commit) |
+| Event commit | <code>d7b0d46a174f41817b3062e66904980b4f2f556c</code> (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.25  |
+| epythet  | 0.2.26  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -49,14 +49,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/pdfdol/0.1.38/">0.1.38</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/pdfdol/0.1.39/">0.1.39</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/pdfdol && cd pdfdol
-git checkout a6e425e996cbca5e1970bf5c4a6bd4152cb3dd8c
-pip install "epythet==0.2.25"
+git checkout d7b0d46a174f41817b3062e66904980b4f2f556c
+pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

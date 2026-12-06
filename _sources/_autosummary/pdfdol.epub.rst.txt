@@ -1,0 +1,22 @@
+pdfdol.epub
+===========
+
+.. automodule:: pdfdol.epub
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      epub_images_to_pdf
+      epub_to_pdf
+      is_image_epub
+      read_layout
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      EpubLayout
+      ImagePage
+   
