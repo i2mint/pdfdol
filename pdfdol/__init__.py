@@ -52,3 +52,8 @@ from pdfdol.figures import (
     figure_box,  # Where a captioned figure or table is: (page, box).
     find_passage,  # The page and boxes of a quoted passage, scan-aware.
 )
+from pdfdol.epub import (
+    epub_images_to_pdf,  # Epub of page images (scores, comics) to PDF, one image per page, no Calibre.
+    epub_to_pdf,  # Epub to PDF: the image route when the book is page images, else Calibre.
+    is_image_epub,  # Whether an epub is mostly page images.
+)

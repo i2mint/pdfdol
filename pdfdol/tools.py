@@ -82,6 +82,10 @@ def get_format_converter(extension: str) -> Callable | None:
     converter = _format_converters.get(ext)
     if converter is not None:
         return converter
+    if ext == ".epub":  # pages of images need no Calibre; other epubs do
+        from pdfdol.epub import epub_to_pdf
+
+        return epub_to_pdf
     # Fallback: delegate to ebook-convert for known extensions
     if ext in _ebook_convert_extensions:
         return lambda source: ebook_convert_to_pdf(source, extension=ext)
@@ -450,6 +454,16 @@ def markdown_to_pdf(
         return egress(pdf_bytes)
 
 
+def _ebook_to_pdf(src):
+    """An ebook path as PDF bytes: an epub through :func:`pdfdol.epub.epub_to_pdf` (page
+    images need no Calibre), anything else through Calibre."""
+    if isinstance(src, (str, Path)) and str(src).lower().endswith(".epub"):
+        from pdfdol.epub import epub_to_pdf
+
+        return epub_to_pdf(src)
+    return ebook_convert_to_pdf(src)
+
+
 def get_pdf(
     src: str,
     egress: None | str | Callable = None,
@@ -615,7 +629,7 @@ def get_pdf(
         # egress=None to force bytes output in markdown:
         "markdown": partial(markdown_to_pdf, egress=None, **_pdfkit_kwargs),
         "image": lambda s: _image_to_pdf_bytes(s),
-        "ebook": ebook_convert_to_pdf,
+        "ebook": _ebook_to_pdf,
     }
     src_to_bytes_func = func_for_kind.get(src_kind)
     if src_to_bytes_func is None:

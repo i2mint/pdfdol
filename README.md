@@ -110,6 +110,19 @@ pdf_bytes = get_pdf("book.epub")                     # returns PDF bytes
 get_pdf("book.epub", egress="book.pdf")              # saves to file
 ```
 
+### EPUBs made of page images (scores, comics, scans): no Calibre needed
+
+Many epubs are just one full-resolution image per page. Calibre reflows those and PyMuPDF cuts the images across pages, so pdfdol reads the book's structure instead: the spine gives the order, each image becomes one PDF page at its native size, and the table of contents becomes the PDF outline.
+
+```python
+from pdfdol import epub_images_to_pdf, is_image_epub
+
+if is_image_epub("score.epub"):
+    pdf_bytes = epub_images_to_pdf("score.epub")   # path or bytes in, PDF bytes out
+```
+
+`get_pdf("score.epub")` and the other epub routes do this on their own when the book is page images, and fall back to Calibre for a text book (`epub_to_pdf` is that choice). It needs nothing beyond pdfdol's dependencies; `pip install "pdfdol[epub]"` adds img2pdf, which embeds every image format untouched (`backend="img2pdf"`, picked by default when installed). Options: `outline=False`, `dpi=` (default: each image's own resolution, else one pixel per point).
+
 ### What cannot be converted
 
 DRM-protected ebooks (Amazon KFX/AZW, Adobe-DRM EPUB) are encrypted, so neither Calibre nor pdfdol can read them; the DRM has to be removed first, where you are legally entitled to do so. Image-only sources (CBZ/CBR, DJVU, scanned PDF) do convert, but carry no text layer -- extracting their words needs OCR, which pdfdol does not do.
