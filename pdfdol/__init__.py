@@ -45,6 +45,7 @@ from pdfdol.bundle import (
 
 from pdfdol.checks import (
     text_overlaps,  # Find overlapping text lines in a PDF (a broken-pagination check).
+    text_layer_report,  # Born-digital, scan with OCR layer, or image only, per sampled page.
 )
 
 from pdfdol.figures import (
