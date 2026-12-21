@@ -92,3 +92,33 @@ def test_encrypted_is_a_clear_error():
     data = doc.tobytes(encryption=fitz.PDF_ENCRYPT_AES_256, user_pw="x", owner_pw="y")
     with pytest.raises(ValueError, match="encrypted"):
         text_layer_report(data)
+
+
+@pytest.mark.parametrize("rotation", [90, 270])
+def test_rotated_scan_is_still_an_ocr_page(rotation):
+    doc = fitz.open(stream=_make(image=True, text=True, invisible=True), filetype="pdf")
+    doc[0].set_rotation(rotation)
+    assert text_layer_report(doc.tobytes())["verdict"] == "ocr"
+
+
+def test_unlocked_document_is_accepted():
+    doc = fitz.open()
+    doc.new_page().insert_text((72, 100), TEXT)
+    locked = fitz.open(
+        stream=doc.tobytes(encryption=fitz.PDF_ENCRYPT_AES_256, user_pw="x", owner_pw="y"),
+        filetype="pdf",
+    )
+    assert locked.authenticate("x")
+    assert text_layer_report(locked)["verdict"] == "digital"
+
+
+def test_math_font_hints_are_a_parameter():
+    r = text_layer_report(_make(text=True), math_font_hints=("helv",))
+    assert r["math_fonts"] == r["fonts"] != []
+
+
+def test_blank_pages_do_not_vote():
+    doc = fitz.open(stream=_make(text=True), filetype="pdf")
+    for _ in range(5):
+        doc.new_page()
+    assert text_layer_report(doc.tobytes())["verdict"] == "digital"

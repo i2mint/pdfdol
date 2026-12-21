@@ -115,7 +115,7 @@ def text_layer_report(
 
     ``get_text()`` returns text in the first two cases and they look alike, but an OCR
     layer usually drops display equations. Pages are sampled evenly; each reports its
-    characters, the share of the page its largest image covers, and its invisible
+    characters, the share of the page its images cover (their union), and its invisible
     characters (render mode 3 or zero opacity, how OCR text is laid over a scan).
 
     :param pdf: path, bytes, file object or an open PyMuPDF document.
@@ -131,11 +131,11 @@ def text_layer_report(
         that are not empty, else ``"mixed"``. ``fonts`` lists the visible fonts of the
         sampled pages. Math fonts (Symbol, STIX, MT-Extra...) point to real formula glyphs.
 
-    Limits: text drawn visibly over a scan, or clip-only text (render mode 7), is not
+    Limits: text drawn visibly over or under a scan, or clip-only text (render mode 7), is not
     seen as an OCR layer; a scan stored as tiles is measured by the union of its tiles.
     """
     doc = _open_pdf(pdf)
-    if doc.needs_pass:
+    if doc.is_encrypted and doc.needs_pass:
         raise ValueError("The PDF is encrypted: decrypt it before asking for its text layer")
     rows, fonts = [], set()
     for i in _sample_indices(len(doc), n_samples):
@@ -185,7 +185,8 @@ _COVERAGE_GRID = 40  # the union of image boxes is measured on this grid per sid
 
 def _image_coverage(page) -> float:
     """Share of the page covered by the union of its images (a tiled scan counts whole)."""
-    rect, n = page.rect, _COVERAGE_GRID
+    # image boxes are in unrotated page coordinates, so measure against the unrotated page
+    rect, n = page.rect * page.derotation_matrix, _COVERAGE_GRID
     if rect.get_area() <= 0:
         return 0.0
     covered = [[False] * n for _ in range(n)]
