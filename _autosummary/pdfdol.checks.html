@@ -30,8 +30,8 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx_autodoc_typehints.css?v=057ac668" />
@@ -39,12 +39,12 @@
     <link rel="stylesheet" type="text/css" href="../_static/epythet.css?v=8f815a76" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=f48ec9ae"></script>
+    <script src="../_static/documentation_options.js?v=967b4925"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.39" />
+  <meta name="docsearch:version" content="0.1.40" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -398,17 +398,56 @@
 <span id="pdfdol-checks"></span><h1>pdfdol.checks<a class="headerlink" href="#module-pdfdol.checks" title="Link to this heading">#</a></h1>
 <p>Checks that verify a PDF, rather than looking at a few of its pages.</p>
 <p><code class="docutils literal notranslate"><span class="pre">text_overlaps</span></code> finds text lines whose boxes overlap, the signature of a broken
-pagination (a block drawn on top of another). It needs PyMuPDF, which is part of the
+pagination (a block drawn on top of another). <code class="docutils literal notranslate"><span class="pre">text_layer_report</span></code> says whether the
+text layer is real: born digital, scan with an OCR layer, or image only. Both need PyMuPDF, which is part of the
 <code class="docutils literal notranslate"><span class="pre">figures</span></code> (and <code class="docutils literal notranslate"><span class="pre">chromium</span></code>) extra of pdfdol.</p>
 <p class="rubric">Functions</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#pdfdol.checks.text_overlaps" title="pdfdol.checks.text_overlaps"><code class="xref py py-obj docutils literal notranslate"><span class="pre">text_overlaps</span></code></a>(pdf, *[, min_frac, snippet_len])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pdfdol.checks.text_layer_report" title="pdfdol.checks.text_layer_report"><code class="xref py py-obj docutils literal notranslate"><span class="pre">text_layer_report</span></code></a>(pdf, *[, n_samples, ...])</p></td>
+<td><p>Is the text layer real? Born-digital, scan with OCR, or image only.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pdfdol.checks.text_overlaps" title="pdfdol.checks.text_overlaps"><code class="xref py py-obj docutils literal notranslate"><span class="pre">text_overlaps</span></code></a>(pdf, *[, min_frac, snippet_len])</p></td>
 <td><p>Pages (1-based) with text lines that overlap, and the pairs of overlapping lines.</p></td>
 </tr>
 </tbody>
 </table>
 </div>
+<dl class="py function">
+<dt class="sig sig-object py" id="pdfdol.checks.text_layer_report">
+<span class="sig-prename descclassname"><span class="pre">pdfdol.checks.</span></span><span class="sig-name descname"><span class="pre">text_layer_report</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pdf</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_samples</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">12</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">full_page_image_frac</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.8</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">invisible_frac</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_chars</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">math_font_hints</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">('symbol',</span> <span class="pre">'stix',</span> <span class="pre">'mt-extra',</span> <span class="pre">'mtextra',</span> <span class="pre">'cmsy',</span> <span class="pre">'cmmi',</span> <span class="pre">'cmex',</span> <span class="pre">'math')</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pdfdol/checks.html#text_layer_report"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pdfdol.checks.text_layer_report" title="Link to this definition">#</a></dt>
+<dd><p>Is the text layer real? Born-digital, scan with OCR, or image only.</p>
+<p><code class="docutils literal notranslate"><span class="pre">get_text()</span></code> returns text in the first two cases and they look alike, but an OCR
+layer usually drops display equations. Pages are sampled evenly; each reports its
+characters, the share of the page its images cover (their union), and its invisible
+characters (render mode 3 or zero opacity, how OCR text is laid over a scan).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>pdf</strong> – path, bytes, file object or an open PyMuPDF document.</p></li>
+<li><p><strong>n_samples</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – how many pages to sample (all of them if the PDF is shorter).</p></li>
+<li><p><strong>full_page_image_frac</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – image coverage that counts as a full-page scan.</p></li>
+<li><p><strong>invisible_frac</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – share of invisible characters that marks an OCR layer.</p></li>
+<li><p><strong>min_chars</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – fewer characters than this on a page means it has no text.</p></li>
+<li><p><strong>math_font_hints</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#Ellipsis" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">...</span></code></a>]</span>) – lowercase font-name fragments that count as math fonts.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a></span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">{&quot;verdict&quot;:</span> <span class="pre">&quot;digital&quot;|&quot;ocr&quot;|&quot;image&quot;|&quot;mixed&quot;|&quot;empty&quot;,</span> <span class="pre">&quot;n_pages&quot;,</span> <span class="pre">&quot;pages&quot;:</span> <span class="pre">[...],</span>
+<span class="pre">&quot;fonts&quot;:</span> <span class="pre">[...],</span> <span class="pre">&quot;math_fonts&quot;:</span> <span class="pre">[...]}</span></code>; each page row has <code class="docutils literal notranslate"><span class="pre">page</span></code> (1-based),
+<code class="docutils literal notranslate"><span class="pre">chars</span></code>, <code class="docutils literal notranslate"><span class="pre">image_coverage</span></code>, <code class="docutils literal notranslate"><span class="pre">invisible_chars</span></code> and its own <code class="docutils literal notranslate"><span class="pre">verdict</span></code>.
+The document verdict is the verdict of a strict majority of the sampled pages
+that are not empty, else <code class="docutils literal notranslate"><span class="pre">&quot;mixed&quot;</span></code>. <code class="docutils literal notranslate"><span class="pre">fonts</span></code> lists the visible fonts of the
+sampled pages. Math fonts (Symbol, STIX, MT-Extra…) point to real formula glyphs.</p>
+</dd>
+</dl>
+<p>Limits: text drawn visibly over or under a scan, or clip-only text (render mode 7), is not
+seen as an OCR layer; a scan stored as tiles is measured by the union of its tiles.</p>
+</dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py" id="pdfdol.checks.text_overlaps">
 <span class="sig-prename descclassname"><span class="pre">pdfdol.checks.</span></span><span class="sig-name descname"><span class="pre">text_overlaps</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pdf</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_frac</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">snippet_len</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">40</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pdfdol/checks.html#text_overlaps"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pdfdol.checks.text_overlaps" title="Link to this definition">#</a></dt>
@@ -490,6 +529,7 @@ smaller line’s area. An empty dict means no overlapping text.</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pdfdol.checks.text_layer_report"><code class="docutils literal notranslate"><span class="pre">text_layer_report()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pdfdol.checks.text_overlaps"><code class="docutils literal notranslate"><span class="pre">text_overlaps()</span></code></a></li>
 </ul>
   </nav></div>
@@ -516,8 +556,8 @@ smaller line’s area. An empty dict means no overlapping text.</p>
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -529,7 +569,7 @@ smaller line’s area. An empty dict means no overlapping text.</p>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
 </p></div>
       
     </div>

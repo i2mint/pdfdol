@@ -22,7 +22,7 @@ Pdf Tools.
 | [`register_format_converter`](#pdfdol.tools.register_format_converter)(extensions, ...[, ...])  | Register a PDF converter function for one or more file extensions.                                                              |
 | [`supported_extensions`](#pdfdol.tools.supported_extensions)()                             | Return file extensions that have registered PDF converters.                                                                     |
 
-### pdfdol.tools.any_to_pdf_bytes(src, , src_kind=None)
+### pdfdol.tools.any_to_pdf_bytes(src, `*`, src_kind=None)
 
 Convert any source (string, bytes, file path, URL, HTML, etc.) to PDF bytes.
 
@@ -53,7 +53,7 @@ return PDF bytes regardless of the source type.
 >>> pdf_bytes = any_to_pdf_bytes(html, src_kind="html")
 ```
 
-### pdfdol.tools.concat_pdf_bytes(list_of_pdf_bytes, , titles=None, metadata_title=None)
+### pdfdol.tools.concat_pdf_bytes(list_of_pdf_bytes, `*`, titles=None, metadata_title=None)
 
 Concatenate multiple PDF bytes into a single PDF bytes.
 
@@ -67,7 +67,7 @@ Concatenate multiple PDF bytes into a single PDF bytes.
 
 Concatenate multiple PDF files into a single PDF file.
 
-### pdfdol.tools.concat_pdf_readers(pdf_readers, , titles=None, metadata_title=None)
+### pdfdol.tools.concat_pdf_readers(pdf_readers, `*`, titles=None, metadata_title=None)
 
 Concatenate multiple PdfReader objects into a single PdfWriter object.
 
@@ -95,7 +95,7 @@ resolves a bookmark to the first of two identical pages.
 * **Return type:**
   `PdfWriter`
 
-### pdfdol.tools.concat_pdfs(pdf_source, save_filepath=False, , filter_extensions=False, key_order=None, skip_errors=False, toc=False, doc_header=None, outline=False, image_page_size=None, title=None, \*\*kwargs)
+### pdfdol.tools.concat_pdfs(pdf_source, save_filepath=False, `*`, filter_extensions=False, key_order=None, skip_errors=False, toc=False, doc_header=None, outline=False, image_page_size=None, title=None, \*\*kwargs)
 
 Concatenate multiple PDFs and/or images given as a mapping of filepaths to bytes.
 
@@ -143,7 +143,7 @@ The `toc`, `doc_header`, `outline` and `title` options are implemented in
 >>> pdf_bytes = concat_pdfs(s, save_filepath=False, key_order=sorted)
 ```
 
-### pdfdol.tools.ebook_convert_to_pdf(source, , extension=None, ebook_convert_path=None)
+### pdfdol.tools.ebook_convert_to_pdf(source, `*`, extension=None, ebook_convert_path=None)
 
 Convert a file to PDF using Calibre’s `ebook-convert`.
 
@@ -190,7 +190,7 @@ ebook-convert-based converter on the fly.
 * **Returns:**
   Converter callable, or `None` if the format is not supported.
 
-### pdfdol.tools.get_pdf(src, egress=None, , src_kind=None, engine=None, options=None, toc=None, cover=None, css=None, configuration=None, cover_first=False, verbose=False, \*\*kwargs)
+### pdfdol.tools.get_pdf(src, egress=None, `*`, src_kind=None, engine=None, options=None, toc=None, cover=None, css=None, configuration=None, cover_first=False, verbose=False, \*\*kwargs)
 
 Convert the given source to a PDF (bytes) and process it using the specified egress.
 
@@ -323,7 +323,7 @@ Extract the document title from a PDF source.
 True
 ```
 
-### pdfdol.tools.register_format_converter(extensions, converter, , force=False)
+### pdfdol.tools.register_format_converter(extensions, converter, `*`, force=False)
 
 Register a PDF converter function for one or more file extensions.
 

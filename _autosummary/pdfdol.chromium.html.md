@@ -45,7 +45,7 @@ Bases: [`ValueError`](https://docs.python.org/3/builtins/exceptions.html#ValueEr
 
 The PDF has overlapping text; `.overlaps` maps page -> overlapping line pairs.
 
-### pdfdol.chromium.html_to_pdf_w_chromium(src, egress=None, , page_format='A4', margin='12mm 10mm', color_scheme='light', media='screen', remove=(), keep_together='.screen,.card,figure,table,tr,blockquote,li,h1,h2,h3,h4', keep_with_next='h1,h2,h3,h4', on_overlap='raise', overlap_min_frac=0.3, viewport_height=1000, wait_until='networkidle')
+### pdfdol.chromium.html_to_pdf_w_chromium(src, egress=None, `*`, page_format='A4', margin='12mm 10mm', color_scheme='light', media='screen', remove=(), keep_together='.screen,.card,figure,table,tr,blockquote,li,h1,h2,h3,h4', keep_with_next='h1,h2,h3,h4', on_overlap='raise', overlap_min_frac=0.3, viewport_height=1000, wait_until='networkidle')
 
 Print a web page (URL, HTML file path or HTML string) to PDF with headless Chromium.
 

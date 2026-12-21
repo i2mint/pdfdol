@@ -11,7 +11,7 @@ Utils for pdfdol
 | [`is_page_empty`](#pdfdol.util.is_page_empty)(page[, min_n_characters])       | Check if a PDF page is empty.                                    |
 | [`remove_empty_pages`](#pdfdol.util.remove_empty_pages)(pages[, output_path, ...]) | Remove empty pages from a PDF file.                              |
 
-### pdfdol.util.add_affix(string, , prefix=None, suffix=None)
+### pdfdol.util.add_affix(string, `*`, prefix=None, suffix=None)
 
 Add a suffix and/or prefix to a filepath.
 
@@ -20,7 +20,7 @@ Add a suffix and/or prefix to a filepath.
 'new_file_for_you.pdf'
 ```
 
-### pdfdol.util.affix_source_if_target_not_given(src, target=None, , prefix=None, suffix=None)
+### pdfdol.util.affix_source_if_target_not_given(src, target=None, `*`, prefix=None, suffix=None)
 
 If target is None, affix the source filepath and return it.
 
@@ -49,6 +49,6 @@ Check if a PDF page is empty.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### pdfdol.util.remove_empty_pages(pages, output_path=None, , page_is_empty=None, suppress_warnings=True)
+### pdfdol.util.remove_empty_pages(pages, output_path=None, `*`, page_is_empty=None, suppress_warnings=True)
 
 Remove empty pages from a PDF file.

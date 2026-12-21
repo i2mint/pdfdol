@@ -77,14 +77,14 @@ for entry `i`, making that region a link to the entry’s first page.
 
 alias of [`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)[[[`list`](https://docs.python.org/3/builtins/stdtypes.html#list), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)], [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes) | [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)]
 
-### pdfdol.bundle.add_header_band(page, text, , height=30, margin=36, font='Helvetica-Bold', font_size=9, gray=0.92)
+### pdfdol.bundle.add_header_band(page, text, `*`, height=30, margin=36, font='Helvetica-Bold', font_size=9, gray=0.92)
 
 Extend `page` upward by `height` and draw `text` in the new band (in place).
 
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### pdfdol.bundle.bundle_pdf_bytes(items, , toc=False, doc_header=None, outline=False, title=None, toc_title='Contents', header_height=30)
+### pdfdol.bundle.bundle_pdf_bytes(items, `*`, toc=False, doc_header=None, outline=False, title=None, toc_title='Contents', header_height=30)
 
 Join PDFs, optionally adding a contents page, document headers and bookmarks.
 
@@ -115,7 +115,7 @@ Join PDFs, optionally adding a contents page, document headers and bookmarks.
 330.0
 ```
 
-### pdfdol.bundle.fit_pdf_to_page(pdf_bytes, page_size='A4', , margin=36, landscape_if_wider=True)
+### pdfdol.bundle.fit_pdf_to_page(pdf_bytes, page_size='A4', `*`, margin=36, landscape_if_wider=True)
 
 Put each page of `pdf_bytes` on a `page_size` page, scaled to fit and centered.
 
@@ -133,7 +133,7 @@ A page wider than tall gets a landscape page when `landscape_if_wider`.
 * **Return type:**
   [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes)
 
-### pdfdol.bundle.render_contents_pdf(entries, title='Contents', , page_size='A4', margin=36, line_height=18, font='Helvetica', title_font='Helvetica-Bold', font_size=10, title_size=16)
+### pdfdol.bundle.render_contents_pdf(entries, title='Contents', `*`, page_size='A4', margin=36, line_height=18, font='Helvetica', title_font='Helvetica-Bold', font_size=10, title_size=16)
 
 Default `TocRenderer`: a title, then one line per entry with its page range at right.
 

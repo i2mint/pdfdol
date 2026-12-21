@@ -18,7 +18,7 @@ Main entry points:
 |--------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------|
 | [`download_articles_by_section`](#pdfdol.download.download_articles_by_section)(md_string[, ...])  | Download articles organized by markdown sections into subdirectories.   |
 
-### pdfdol.download.download_articles(md_string, save_dir='/home/runner/Downloads', , save_non_pdf=False, verbose=True)
+### pdfdol.download.download_articles(md_string, save_dir='/home/runner/Downloads', `*`, save_non_pdf=False, verbose=True)
 
 Download articles from markdown-formatted text and save them as PDFs.
 
@@ -38,7 +38,7 @@ first bytes are `%PDF`.
   * *When your knowledge base has many files, consider aggregating them*
   * into a single PDF with `pdfdol.concat_pdfs`.
 
-### pdfdol.download.download_articles_by_section(md_string, rootdir=None, save_non_pdf=False, , section_marker='###')
+### pdfdol.download.download_articles_by_section(md_string, rootdir=None, save_non_pdf=False, `*`, section_marker='###')
 
 Download articles organized by markdown sections into subdirectories.
 

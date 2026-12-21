@@ -121,7 +121,7 @@ Alias for field number 0
 
 Alias for field number 2
 
-### pdfdol.figures.figure(pdf, caption, , page=None, kind=None, zoom=4.0, \*\*box_kwargs)
+### pdfdol.figures.figure(pdf, caption, `*`, page=None, kind=None, zoom=4.0, \*\*box_kwargs)
 
 The figure or table captioned `caption`, as PNG bytes.
 
@@ -136,7 +136,7 @@ keyword is passed to `figure_box`, which says how the box is found.
 * **Return type:**
   [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes)
 
-### pdfdol.figures.figure_box(pdf, caption, , page=None, kind=None, with_caption=True, margin=6.0, max_up=0.65, max_gap=40.0, table_height=0.35, rule_gap=0.3, body_words=25, scan_strategy='pixels')
+### pdfdol.figures.figure_box(pdf, caption, `*`, page=None, kind=None, with_caption=True, margin=6.0, max_up=0.65, max_gap=40.0, table_height=0.35, rule_gap=0.3, body_words=25, scan_strategy='pixels')
 
 Where the figure or table captioned `caption` is: `FigureBox(page, box, source)`.
 
@@ -175,7 +175,7 @@ Where the figure or table captioned `caption` is: `FigureBox(page, box, source)`
 * **Return type:**
   [`FigureBox`](#pdfdol.figures.FigureBox)
 
-### pdfdol.figures.find_passage(pdf, quote, , page=None, ocr_words=None, ocr_zoom=3.0, scan_coverage=0.8, head_words=6)
+### pdfdol.figures.find_passage(pdf, quote, `*`, page=None, ocr_words=None, ocr_zoom=3.0, scan_coverage=0.8, head_words=6)
 
 The page and boxes of `quote` in `pdf`, or None when it is not there.
 
@@ -205,7 +205,7 @@ scanned page with no text layer at all is OCR’d too (only those: OCR is slow).
 (4, (72.0, 310.2, 523.1, 322.0))
 ```
 
-### pdfdol.figures.is_scanned(page, , coverage=0.8)
+### pdfdol.figures.is_scanned(page, `*`, coverage=0.8)
 
 Whether a PyMuPDF page is a scan: one image covers at least `coverage` of it.
 
@@ -223,7 +223,7 @@ Needs `ocracy` and an OCR backend.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)
 
-### pdfdol.figures.pixel_figure_box(page, caption_box, , max_up=0.65, max_gap=40.0, body_words=25, zoom=2.0, ink=128)
+### pdfdol.figures.pixel_figure_box(page, caption_box, `*`, max_up=0.65, max_gap=40.0, body_words=25, zoom=2.0, ink=128)
 
 The box of the figure above `caption_box` on a scanned PyMuPDF `page`, read off
 its pixels, without the caption; None when there is no ink above the caption.

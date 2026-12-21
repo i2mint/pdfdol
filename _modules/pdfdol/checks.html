@@ -27,8 +27,8 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
@@ -36,12 +36,12 @@
     <link rel="stylesheet" type="text/css" href="../../_static/epythet.css?v=8f815a76" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=f48ec9ae"></script>
+    <script src="../../_static/documentation_options.js?v=967b4925"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.39" />
+  <meta name="docsearch:version" content="0.1.40" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -715,12 +715,14 @@ window.runMermaid = runMermaid;</script>
 <span></span><span class="sd">"""Checks that verify a PDF, rather than looking at a few of its pages.</span>
 
 <span class="sd">``text_overlaps`` finds text lines whose boxes overlap, the signature of a broken</span>
-<span class="sd">pagination (a block drawn on top of another). It needs PyMuPDF, which is part of the</span>
+<span class="sd">pagination (a block drawn on top of another). ``text_layer_report`` says whether the</span>
+<span class="sd">text layer is real: born digital, scan with an OCR layer, or image only. Both need PyMuPDF, which is part of the</span>
 <span class="sd">``figures`` (and ``chromium``) extra of pdfdol.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
 <span class="n">DFLT_OVERLAP_MIN_FRAC</span> <span class="o">=</span> <span class="mf">0.3</span>
@@ -799,6 +801,129 @@ window.runMermaid = runMermaid;</script>
             <span class="n">out</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">hits</span>
     <span class="k">return</span> <span class="n">out</span></div>
 
+
+
+<span class="n">DFLT_TEXT_LAYER_SAMPLES</span> <span class="o">=</span> <span class="mi">12</span>
+<span class="n">DFLT_FULL_PAGE_IMAGE_FRAC</span> <span class="o">=</span> <span class="mf">0.8</span>  <span class="c1"># an image covering this share of the page is a scan</span>
+<span class="n">DFLT_INVISIBLE_FRAC</span> <span class="o">=</span> <span class="mf">0.5</span>  <span class="c1"># this share of invisible characters marks an OCR layer</span>
+<span class="n">DFLT_MIN_CHARS</span> <span class="o">=</span> <span class="mi">20</span>  <span class="c1"># fewer characters than this counts as "no text"</span>
+<span class="n">_MATH_FONT_HINTS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"symbol"</span><span class="p">,</span> <span class="s2">"stix"</span><span class="p">,</span> <span class="s2">"mt-extra"</span><span class="p">,</span> <span class="s2">"mtextra"</span><span class="p">,</span> <span class="s2">"cmsy"</span><span class="p">,</span> <span class="s2">"cmmi"</span><span class="p">,</span> <span class="s2">"cmex"</span><span class="p">,</span> <span class="s2">"math"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_sample_indices</span><span class="p">(</span><span class="n">n_pages</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">n_samples</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+    <span class="k">if</span> <span class="n">n_samples</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"n_samples must be at least 1, got </span><span class="si">{</span><span class="n">n_samples</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">n_samples</span> <span class="o">&gt;=</span> <span class="n">n_pages</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">n_pages</span><span class="p">))</span>
+    <span class="n">step</span> <span class="o">=</span> <span class="n">n_pages</span> <span class="o">/</span> <span class="n">n_samples</span>
+    <span class="k">return</span> <span class="nb">sorted</span><span class="p">({</span><span class="nb">int</span><span class="p">(</span><span class="n">i</span> <span class="o">*</span> <span class="n">step</span> <span class="o">+</span> <span class="n">step</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_samples</span><span class="p">)})</span>
+
+
+<div class="viewcode-block" id="text_layer_report">
+<a class="viewcode-back" href="../../_autosummary/pdfdol.checks.html#pdfdol.checks.text_layer_report">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">text_layer_report</span><span class="p">(</span>
+    <span class="n">pdf</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">n_samples</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DFLT_TEXT_LAYER_SAMPLES</span><span class="p">,</span>
+    <span class="n">full_page_image_frac</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">DFLT_FULL_PAGE_IMAGE_FRAC</span><span class="p">,</span>
+    <span class="n">invisible_frac</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">DFLT_INVISIBLE_FRAC</span><span class="p">,</span>
+    <span class="n">min_chars</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DFLT_MIN_CHARS</span><span class="p">,</span>
+    <span class="n">math_font_hints</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="n">_MATH_FONT_HINTS</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Is the text layer real? Born-digital, scan with OCR, or image only.</span>
+
+<span class="sd">    ``get_text()`` returns text in the first two cases and they look alike, but an OCR</span>
+<span class="sd">    layer usually drops display equations. Pages are sampled evenly; each reports its</span>
+<span class="sd">    characters, the share of the page its images cover (their union), and its invisible</span>
+<span class="sd">    characters (render mode 3 or zero opacity, how OCR text is laid over a scan).</span>
+
+<span class="sd">    :param pdf: path, bytes, file object or an open PyMuPDF document.</span>
+<span class="sd">    :param n_samples: how many pages to sample (all of them if the PDF is shorter).</span>
+<span class="sd">    :param full_page_image_frac: image coverage that counts as a full-page scan.</span>
+<span class="sd">    :param invisible_frac: share of invisible characters that marks an OCR layer.</span>
+<span class="sd">    :param min_chars: fewer characters than this on a page means it has no text.</span>
+<span class="sd">    :param math_font_hints: lowercase font-name fragments that count as math fonts.</span>
+<span class="sd">    :return: ``{"verdict": "digital"|"ocr"|"image"|"mixed"|"empty", "n_pages", "pages": [...],</span>
+<span class="sd">        "fonts": [...], "math_fonts": [...]}``; each page row has ``page`` (1-based),</span>
+<span class="sd">        ``chars``, ``image_coverage``, ``invisible_chars`` and its own ``verdict``.</span>
+<span class="sd">        The document verdict is the verdict of a strict majority of the sampled pages</span>
+<span class="sd">        that are not empty, else ``"mixed"``. ``fonts`` lists the visible fonts of the</span>
+<span class="sd">        sampled pages. Math fonts (Symbol, STIX, MT-Extra...) point to real formula glyphs.</span>
+
+<span class="sd">    Limits: text drawn visibly over or under a scan, or clip-only text (render mode 7), is not</span>
+<span class="sd">    seen as an OCR layer; a scan stored as tiles is measured by the union of its tiles.</span>
+<span class="sd">    """</span>
+    <span class="n">doc</span> <span class="o">=</span> <span class="n">_open_pdf</span><span class="p">(</span><span class="n">pdf</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">doc</span><span class="o">.</span><span class="n">is_encrypted</span> <span class="ow">and</span> <span class="n">doc</span><span class="o">.</span><span class="n">needs_pass</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"The PDF is encrypted: decrypt it before asking for its text layer"</span><span class="p">)</span>
+    <span class="n">rows</span><span class="p">,</span> <span class="n">fonts</span> <span class="o">=</span> <span class="p">[],</span> <span class="nb">set</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">_sample_indices</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">doc</span><span class="p">),</span> <span class="n">n_samples</span><span class="p">):</span>
+        <span class="n">page</span> <span class="o">=</span> <span class="n">doc</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+        <span class="n">coverage</span> <span class="o">=</span> <span class="n">_image_coverage</span><span class="p">(</span><span class="n">page</span><span class="p">)</span>
+        <span class="n">chars</span> <span class="o">=</span> <span class="n">invisible</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">for</span> <span class="n">span</span> <span class="ow">in</span> <span class="n">page</span><span class="o">.</span><span class="n">get_texttrace</span><span class="p">():</span>
+            <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">span</span><span class="p">[</span><span class="s2">"chars"</span><span class="p">])</span>
+            <span class="n">chars</span> <span class="o">+=</span> <span class="n">n</span>
+            <span class="k">if</span> <span class="n">span</span><span class="p">[</span><span class="s2">"type"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">3</span> <span class="ow">or</span> <span class="n">span</span><span class="p">[</span><span class="s2">"opacity"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">invisible</span> <span class="o">+=</span> <span class="n">n</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">fonts</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">span</span><span class="p">[</span><span class="s2">"font"</span><span class="p">])</span>
+        <span class="n">scanned</span> <span class="o">=</span> <span class="n">coverage</span> <span class="o">&gt;=</span> <span class="n">full_page_image_frac</span>
+        <span class="k">if</span> <span class="n">chars</span> <span class="o">&lt;</span> <span class="n">min_chars</span><span class="p">:</span>
+            <span class="n">verdict</span> <span class="o">=</span> <span class="s2">"image"</span> <span class="k">if</span> <span class="n">scanned</span> <span class="k">else</span> <span class="s2">"empty"</span>
+        <span class="k">elif</span> <span class="n">scanned</span> <span class="ow">and</span> <span class="n">invisible</span> <span class="o">/</span> <span class="n">chars</span> <span class="o">&gt;=</span> <span class="n">invisible_frac</span><span class="p">:</span>
+            <span class="n">verdict</span> <span class="o">=</span> <span class="s2">"ocr"</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">verdict</span> <span class="o">=</span> <span class="s2">"digital"</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">"page"</span><span class="p">:</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span>
+                <span class="s2">"chars"</span><span class="p">:</span> <span class="n">chars</span><span class="p">,</span>
+                <span class="s2">"image_coverage"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="n">coverage</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span> <span class="mi">3</span><span class="p">),</span>
+                <span class="s2">"invisible_chars"</span><span class="p">:</span> <span class="n">invisible</span><span class="p">,</span>
+                <span class="s2">"verdict"</span><span class="p">:</span> <span class="n">verdict</span><span class="p">,</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+    <span class="n">votes</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"verdict"</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span> <span class="k">if</span> <span class="n">r</span><span class="p">[</span><span class="s2">"verdict"</span><span class="p">]</span> <span class="o">!=</span> <span class="s2">"empty"</span><span class="p">)</span>
+    <span class="n">verdict</span> <span class="o">=</span> <span class="s2">"empty"</span>
+    <span class="k">if</span> <span class="n">votes</span><span class="p">:</span>
+        <span class="n">top</span><span class="p">,</span> <span class="n">n_top</span> <span class="o">=</span> <span class="n">votes</span><span class="o">.</span><span class="n">most_common</span><span class="p">(</span><span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">verdict</span> <span class="o">=</span> <span class="n">top</span> <span class="k">if</span> <span class="n">n_top</span> <span class="o">*</span> <span class="mi">2</span> <span class="o">&gt;</span> <span class="nb">sum</span><span class="p">(</span><span class="n">votes</span><span class="o">.</span><span class="n">values</span><span class="p">())</span> <span class="k">else</span> <span class="s2">"mixed"</span>
+    <span class="n">fonts</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">fonts</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">"verdict"</span><span class="p">:</span> <span class="n">verdict</span><span class="p">,</span>
+        <span class="s2">"n_pages"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">doc</span><span class="p">),</span>
+        <span class="s2">"pages"</span><span class="p">:</span> <span class="n">rows</span><span class="p">,</span>
+        <span class="s2">"fonts"</span><span class="p">:</span> <span class="n">fonts</span><span class="p">,</span>
+        <span class="s2">"math_fonts"</span><span class="p">:</span> <span class="p">[</span><span class="n">f</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">fonts</span> <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">h</span> <span class="ow">in</span> <span class="n">f</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="k">for</span> <span class="n">h</span> <span class="ow">in</span> <span class="n">math_font_hints</span><span class="p">)],</span>
+    <span class="p">}</span></div>
+
+
+
+<span class="n">_COVERAGE_GRID</span> <span class="o">=</span> <span class="mi">40</span>  <span class="c1"># the union of image boxes is measured on this grid per side</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_image_coverage</span><span class="p">(</span><span class="n">page</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Share of the page covered by the union of its images (a tiled scan counts whole)."""</span>
+    <span class="c1"># image boxes are in unrotated page coordinates, so measure against the unrotated page</span>
+    <span class="n">rect</span><span class="p">,</span> <span class="n">n</span> <span class="o">=</span> <span class="n">page</span><span class="o">.</span><span class="n">rect</span> <span class="o">*</span> <span class="n">page</span><span class="o">.</span><span class="n">derotation_matrix</span><span class="p">,</span> <span class="n">_COVERAGE_GRID</span>
+    <span class="k">if</span> <span class="n">rect</span><span class="o">.</span><span class="n">get_area</span><span class="p">()</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mf">0.0</span>
+    <span class="n">covered</span> <span class="o">=</span> <span class="p">[[</span><span class="kc">False</span><span class="p">]</span> <span class="o">*</span> <span class="n">n</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">)]</span>
+    <span class="k">for</span> <span class="n">info</span> <span class="ow">in</span> <span class="n">page</span><span class="o">.</span><span class="n">get_image_info</span><span class="p">():</span>
+        <span class="n">x0</span><span class="p">,</span> <span class="n">y0</span><span class="p">,</span> <span class="n">x1</span><span class="p">,</span> <span class="n">y1</span> <span class="o">=</span> <span class="n">info</span><span class="p">[</span><span class="s2">"bbox"</span><span class="p">]</span>
+        <span class="n">cols</span> <span class="o">=</span> <span class="nb">range</span><span class="p">(</span>
+            <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">int</span><span class="p">((</span><span class="n">x0</span> <span class="o">-</span> <span class="n">rect</span><span class="o">.</span><span class="n">x0</span><span class="p">)</span> <span class="o">/</span> <span class="n">rect</span><span class="o">.</span><span class="n">width</span> <span class="o">*</span> <span class="n">n</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">)),</span>
+            <span class="nb">min</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="nb">int</span><span class="p">((</span><span class="n">x1</span> <span class="o">-</span> <span class="n">rect</span><span class="o">.</span><span class="n">x0</span><span class="p">)</span> <span class="o">/</span> <span class="n">rect</span><span class="o">.</span><span class="n">width</span> <span class="o">*</span> <span class="n">n</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">)),</span>
+        <span class="p">)</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="nb">range</span><span class="p">(</span>
+            <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">int</span><span class="p">((</span><span class="n">y0</span> <span class="o">-</span> <span class="n">rect</span><span class="o">.</span><span class="n">y0</span><span class="p">)</span> <span class="o">/</span> <span class="n">rect</span><span class="o">.</span><span class="n">height</span> <span class="o">*</span> <span class="n">n</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">)),</span>
+            <span class="nb">min</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="nb">int</span><span class="p">((</span><span class="n">y1</span> <span class="o">-</span> <span class="n">rect</span><span class="o">.</span><span class="n">y0</span><span class="p">)</span> <span class="o">/</span> <span class="n">rect</span><span class="o">.</span><span class="n">height</span> <span class="o">*</span> <span class="n">n</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">)),</span>
+        <span class="p">)</span>
+        <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">cols</span><span class="p">:</span>
+                <span class="n">covered</span><span class="p">[</span><span class="n">r</span><span class="p">][</span><span class="n">c</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span>
+    <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">sum</span><span class="p">,</span> <span class="n">covered</span><span class="p">))</span> <span class="o">/</span> <span class="p">(</span><span class="n">n</span> <span class="o">*</span> <span class="n">n</span><span class="p">)</span>
 </pre></div>
 
                 </article>
@@ -828,8 +953,8 @@ window.runMermaid = runMermaid;</script>
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -841,7 +966,7 @@ window.runMermaid = runMermaid;</script>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
 </p></div>
       
     </div>

@@ -56,7 +56,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 One image page: where it is in the zip, the document that names it.
 
-### pdfdol.epub.epub_images_to_pdf(source, , outline=True, backend='auto', dpi=None)
+### pdfdol.epub.epub_images_to_pdf(source, `*`, outline=True, backend='auto', dpi=None)
 
 An image-based epub (path or bytes) as PDF bytes: one image per page, in spine order.
 
@@ -82,7 +82,7 @@ other epub through Calibre’s `ebook-convert` ([`pdfdol.tools.ebook_convert_to_
 * **Return type:**
   [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes)
 
-### pdfdol.epub.is_image_epub(source, , max_text_fraction=0.1)
+### pdfdol.epub.is_image_epub(source, `*`, max_text_fraction=0.1)
 
 Whether *source* (path or bytes) is a book of page images rather than text.
 

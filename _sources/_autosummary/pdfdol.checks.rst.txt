@@ -8,5 +8,6 @@ pdfdol.checks
 
    .. autosummary::
    
+      text_layer_report
       text_overlaps
    
