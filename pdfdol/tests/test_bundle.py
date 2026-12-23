@@ -139,3 +139,12 @@ def test_key_order_sorted_means_ascending_keys():
     src = {"b.pdf": _pdf(1), "a.pdf": _pdf(2), "c.pdf": _pdf(3)}
     out = _reader(concat_pdfs(src, key_order=sorted, outline=True))
     assert [o.title for o in out.outline] == ["a.pdf", "b.pdf", "c.pdf"]
+
+
+@pytest.mark.parametrize("key_order", [sorted, ["Z.PDF", "a.pdf", "scan.PNG"]])
+def test_filter_extensions_ignores_the_case_of_the_extension(key_order):
+    pytest.importorskip("PIL")
+    src = {"a.pdf": _pdf(1), "scan.PNG": _png(8, 8), "Z.PDF": _pdf(1), "b.txt": b"no"}
+    out = concat_pdfs(src, filter_extensions=True, key_order=key_order, outline=True)
+    titles = [o.title for o in _reader(out).outline]
+    assert titles == ["Z.PDF", "a.pdf", "scan.PNG"]
