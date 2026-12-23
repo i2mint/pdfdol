@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=967b4925"></script>
+    <script src="../_static/documentation_options.js?v=3203cd3c"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.40" />
+  <meta name="docsearch:version" content="0.1.41" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -409,10 +409,13 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="#pdfdol.util.ensure_pages" title="pdfdol.util.ensure_pages"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ensure_pages</span></code></a>(pages)</p></td>
 <td><p>Ensure that pages are given as a sequence of PageObject objects.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#pdfdol.util.is_page_empty" title="pdfdol.util.is_page_empty"><code class="xref py py-obj docutils literal notranslate"><span class="pre">is_page_empty</span></code></a>(page[, min_n_characters])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#pdfdol.util.filter_suffixes_any_case" title="pdfdol.util.filter_suffixes_any_case"><code class="xref py py-obj docutils literal notranslate"><span class="pre">filter_suffixes_any_case</span></code></a>(*suffixes)</p></td>
+<td><p>Make a function that keeps the keys of a mapping that end with one of <code class="docutils literal notranslate"><span class="pre">suffixes</span></code>, in any case.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pdfdol.util.is_page_empty" title="pdfdol.util.is_page_empty"><code class="xref py py-obj docutils literal notranslate"><span class="pre">is_page_empty</span></code></a>(page[, min_n_characters])</p></td>
 <td><p>Check if a PDF page is empty.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#pdfdol.util.remove_empty_pages" title="pdfdol.util.remove_empty_pages"><code class="xref py py-obj docutils literal notranslate"><span class="pre">remove_empty_pages</span></code></a>(pages[, output_path, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#pdfdol.util.remove_empty_pages" title="pdfdol.util.remove_empty_pages"><code class="xref py py-obj docutils literal notranslate"><span class="pre">remove_empty_pages</span></code></a>(pages[, output_path, ...])</p></td>
 <td><p>Remove empty pages from a PDF file.</p></td>
 </tr>
 </tbody>
@@ -455,6 +458,25 @@
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Iterable</span></code></a>[<code class="xref py py-class docutils literal notranslate"><span class="pre">PageObject</span></code>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pdfdol.util.filter_suffixes_any_case">
+<span class="sig-prename descclassname"><span class="pre">pdfdol.util.</span></span><span class="sig-name descname"><span class="pre">filter_suffixes_any_case</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">suffixes</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pdfdol/util.html#filter_suffixes_any_case"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pdfdol.util.filter_suffixes_any_case" title="Link to this definition">#</a></dt>
+<dd><p>Make a function that keeps the keys of a mapping that end with one of <code class="docutils literal notranslate"><span class="pre">suffixes</span></code>,
+in any case.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">is_pdf</span> <span class="o">=</span> <span class="n">filter_suffixes_any_case</span><span class="p">(</span><span class="s2">".pdf"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">list</span><span class="p">(</span><span class="n">is_pdf</span><span class="p">({</span><span class="s2">"a.pdf"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"Z.PDF"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"notes.txt"</span><span class="p">:</span> <span class="mi">3</span><span class="p">}))</span>
+<span class="go">['a.pdf', 'Z.PDF']</span>
+</pre></div>
+</div>
+<p>A key that names no file (a number, say) is a <code class="docutils literal notranslate"><span class="pre">TypeError</span></code>: nothing is left out
+without a word.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Callable</span></code></a></span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -530,6 +552,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pdfdol.util.add_affix"><code class="docutils literal notranslate"><span class="pre">add_affix()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pdfdol.util.affix_source_if_target_not_given"><code class="docutils literal notranslate"><span class="pre">affix_source_if_target_not_given()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pdfdol.util.ensure_pages"><code class="docutils literal notranslate"><span class="pre">ensure_pages()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pdfdol.util.filter_suffixes_any_case"><code class="docutils literal notranslate"><span class="pre">filter_suffixes_any_case()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pdfdol.util.is_page_empty"><code class="docutils literal notranslate"><span class="pre">is_page_empty()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pdfdol.util.remove_empty_pages"><code class="docutils literal notranslate"><span class="pre">remove_empty_pages()</span></code></a></li>
 </ul>

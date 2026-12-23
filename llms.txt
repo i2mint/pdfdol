@@ -17,7 +17,7 @@
 - [pdfdol.tools](_autosummary/pdfdol.tools.html.md): | add_css(html_text&#91;, css&#93;) | |
 - [pdfdol.util](_autosummary/pdfdol.util.html.md): Utils for pdfdol
 - [For AI agents](ai-agents.html.md): pdfdol ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-21 09:27 UTC from commit 4e977ce on branch master, for pdfdo...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-23 14:48 UTC from commit 665be03 on branch master, for pdfdo...
 
 ## Optional
 

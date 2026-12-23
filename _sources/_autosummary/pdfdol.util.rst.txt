@@ -11,6 +11,7 @@ pdfdol.util
       add_affix
       affix_source_if_target_not_given
       ensure_pages
+      filter_suffixes_any_case
       is_page_empty
       remove_empty_pages
    

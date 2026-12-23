@@ -1,4 +1,4 @@
-> built 2026-12-21 09:27 UTC from 4e977ce (master) · pdfdol 0.1.40. Details: build_info.json
+> built 2026-12-23 14:48 UTC from 665be03 (master) · pdfdol 0.1.41. Details: build_info.json
 
 # index.html.md
 
@@ -1078,7 +1078,8 @@ out some keys.
     that attribute exists, and no file of that name (+’.pdf’) exists.
     If `False`, the pdf bytes are returned.
   * **filter_extensions** – If True, only files with recognized extensions
-    (‘.pdf’, ‘.png’, ‘.jpg’, ‘.jpeg’, ‘.bmp’, ‘.gif’, ‘.tiff’) are considered
+    (‘.pdf’, ‘.png’, ‘.jpg’, ‘.jpeg’, ‘.bmp’, ‘.gif’, ‘.tiff’, in any case) are
+    considered
   * **key_order** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable), [`Iterable`](https://docs.python.org/3/library/typing.html#typing.Iterable)]) – Callable (a sort key, applied to each key; the builtin `sorted`
     means plain ascending order) or iterable of keys to sort the mapping
   * **toc** – Add a contents page whose lines link to each document. `True`, or a
@@ -1317,12 +1318,13 @@ Utils for pdfdol
 
 ### Functions
 
-| [`add_affix`](_autosummary/pdfdol.util.html.md#pdfdol.util.add_affix)(string, \*[, prefix, suffix])       | Add a suffix and/or prefix to a filepath.                        |
-|------------------------------------------------------------------------------------------------|------------------------------------------------------------------|
-| [`affix_source_if_target_not_given`](_autosummary/pdfdol.util.html.md#pdfdol.util.affix_source_if_target_not_given)(src[, ...])  | If target is None, affix the source filepath and return it.      |
-| [`ensure_pages`](_autosummary/pdfdol.util.html.md#pdfdol.util.ensure_pages)(pages)                           | Ensure that pages are given as a sequence of PageObject objects. |
-| [`is_page_empty`](_autosummary/pdfdol.util.html.md#pdfdol.util.is_page_empty)(page[, min_n_characters])       | Check if a PDF page is empty.                                    |
-| [`remove_empty_pages`](_autosummary/pdfdol.util.html.md#pdfdol.util.remove_empty_pages)(pages[, output_path, ...]) | Remove empty pages from a PDF file.                              |
+| [`add_affix`](_autosummary/pdfdol.util.html.md#pdfdol.util.add_affix)(string, \*[, prefix, suffix])       | Add a suffix and/or prefix to a filepath.                                                      |
+|------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------|
+| [`affix_source_if_target_not_given`](_autosummary/pdfdol.util.html.md#pdfdol.util.affix_source_if_target_not_given)(src[, ...])  | If target is None, affix the source filepath and return it.                                    |
+| [`ensure_pages`](_autosummary/pdfdol.util.html.md#pdfdol.util.ensure_pages)(pages)                           | Ensure that pages are given as a sequence of PageObject objects.                               |
+| [`filter_suffixes_any_case`](_autosummary/pdfdol.util.html.md#pdfdol.util.filter_suffixes_any_case)(\*suffixes)          | Make a function that keeps the keys of a mapping that end with one of `suffixes`, in any case. |
+| [`is_page_empty`](_autosummary/pdfdol.util.html.md#pdfdol.util.is_page_empty)(page[, min_n_characters])       | Check if a PDF page is empty.                                                                  |
+| [`remove_empty_pages`](_autosummary/pdfdol.util.html.md#pdfdol.util.remove_empty_pages)(pages[, output_path, ...]) | Remove empty pages from a PDF file.                                                            |
 
 ### pdfdol.util.add_affix(string, `*`, prefix=None, suffix=None)
 
@@ -1354,6 +1356,23 @@ Ensure that pages are given as a sequence of PageObject objects.
 
 * **Return type:**
   [`Iterable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable)[`PageObject`]
+
+### pdfdol.util.filter_suffixes_any_case(\*suffixes)
+
+Make a function that keeps the keys of a mapping that end with one of `suffixes`,
+in any case.
+
+```pycon
+>>> is_pdf = filter_suffixes_any_case(".pdf")
+>>> list(is_pdf({"a.pdf": 1, "Z.PDF": 2, "notes.txt": 3}))
+['a.pdf', 'Z.PDF']
+```
+
+A key that names no file (a number, say) is a `TypeError`: nothing is left out
+without a word.
+
+* **Return type:**
+  [`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)
 
 ### pdfdol.util.is_page_empty(page, min_n_characters=1)
 
@@ -1421,18 +1440,18 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-21 09:27 UTC** from commit 4e977ce on branch master, for **pdfdol 0.1.40** (from pyproject.toml).
+This documentation was built on **2026-12-23 14:48 UTC** from commit 665be03 on branch master, for **pdfdol 0.1.41** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.1.40) is behind the latest release on PyPI (0.1.41): `pip install pdfdol` gives newer code than these docs describe.
+- The documented version (0.1.41) is behind the latest release on PyPI (0.1.42): `pip install pdfdol` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 4e977ceea623d127e2d1a7df6685d6b2de0b8ec5 |
+| Commit              | 665be03068a17d5dfbabdd1e39ca881235db741e |
 | Branch              | master                                   |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -1443,9 +1462,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/pdfdol                                                                 |
-| Run          | 50769528590                                                                   |
+| Run          | 51360123137                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 4e977ceea623d127e2d1a7df6685d6b2de0b8ec5 (in the history of the built commit) |
+| Event commit | 665be03068a17d5dfbabdd1e39ca881235db741e (in the history of the built commit) |
 
 ## Tools
 
@@ -1470,13 +1489,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.1.41, newer than the documented version (0.1.40).
+Latest release: 0.1.42, newer than the documented version (0.1.41).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/pdfdol && cd pdfdol
-git checkout 4e977ceea623d127e2d1a7df6685d6b2de0b8ec5
+git checkout 665be03068a17d5dfbabdd1e39ca881235db741e
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

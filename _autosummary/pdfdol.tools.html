@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=967b4925"></script>
+    <script src="../_static/documentation_options.js?v=3203cd3c"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.40" />
+  <meta name="docsearch:version" content="0.1.41" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -557,7 +557,8 @@ If <code class="code docutils literal notranslate"><span class="pre">True</span>
 that attribute exists, and no file of that name (+’.pdf’) exists.
 If <code class="code docutils literal notranslate"><span class="pre">False</span></code>, the pdf bytes are returned.</p></li>
 <li><p><strong>filter_extensions</strong> – If True, only files with recognized extensions
-(‘.pdf’, ‘.png’, ‘.jpg’, ‘.jpeg’, ‘.bmp’, ‘.gif’, ‘.tiff’) are considered</p></li>
+(‘.pdf’, ‘.png’, ‘.jpg’, ‘.jpeg’, ‘.bmp’, ‘.gif’, ‘.tiff’, in any case) are
+considered</p></li>
 <li><p><strong>key_order</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Union" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Union</span></code></a>[<a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Callable</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Iterable" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Iterable</span></code></a>]</span>) – Callable (a sort key, applied to each key; the builtin <code class="docutils literal notranslate"><span class="pre">sorted</span></code>
 means plain ascending order) or iterable of keys to sort the mapping</p></li>
 <li><p><strong>toc</strong> – Add a contents page whose lines link to each document. <code class="docutils literal notranslate"><span class="pre">True</span></code>, or a

@@ -1,17 +1,17 @@
 # About this build
 
-This documentation was built on **2026-12-21 09:27 UTC** from commit 4e977ce on branch master, for **pdfdol 0.1.40** (from pyproject.toml).
+This documentation was built on **2026-12-23 14:48 UTC** from commit 665be03 on branch master, for **pdfdol 0.1.41** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.1.40) is behind the latest release on PyPI (0.1.41): `pip install pdfdol` gives newer code than these docs describe.
+- The documented version (0.1.41) is behind the latest release on PyPI (0.1.42): `pip install pdfdol` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 4e977ceea623d127e2d1a7df6685d6b2de0b8ec5 |
+| Commit              | 665be03068a17d5dfbabdd1e39ca881235db741e |
 | Branch              | master                                   |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -22,9 +22,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/pdfdol                                                                 |
-| Run          | 50769528590                                                                   |
+| Run          | 51360123137                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 4e977ceea623d127e2d1a7df6685d6b2de0b8ec5 (in the history of the built commit) |
+| Event commit | 665be03068a17d5dfbabdd1e39ca881235db741e (in the history of the built commit) |
 
 ## Tools
 
@@ -49,13 +49,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.1.41, newer than the documented version (0.1.40).
+Latest release: 0.1.42, newer than the documented version (0.1.41).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/pdfdol && cd pdfdol
-git checkout 4e977ceea623d127e2d1a7df6685d6b2de0b8ec5
+git checkout 665be03068a17d5dfbabdd1e39ca881235db741e
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-21T09:27:09Z",
+  "built_at": "2026-12-23T14:48:39Z",
   "package": {
     "name": "pdfdol",
-    "version": "0.1.40",
+    "version": "0.1.41",
     "display_name": "pdfdol",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "4e977ceea623d127e2d1a7df6685d6b2de0b8ec5",
-    "short_commit": "4e977ce",
+    "commit": "665be03068a17d5dfbabdd1e39ca881235db741e",
+    "short_commit": "665be03",
     "branch": "master",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/i2mint/pdfdol",
-    "commit_url": "https://github.com/i2mint/pdfdol/commit/4e977ceea623d127e2d1a7df6685d6b2de0b8ec5",
+    "commit_url": "https://github.com/i2mint/pdfdol/commit/665be03068a17d5dfbabdd1e39ca881235db741e",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "i2mint/pdfdol",
-    "sha": "4e977ceea623d127e2d1a7df6685d6b2de0b8ec5",
+    "sha": "665be03068a17d5dfbabdd1e39ca881235db741e",
     "sha_in_history": true,
     "ref": "refs/heads/master",
     "ref_name": "master",
-    "run_id": "50769528590",
-    "run_url": "https://github.com/i2mint/pdfdol/actions/runs/50769528590",
+    "run_id": "51360123137",
+    "run_url": "https://github.com/i2mint/pdfdol/actions/runs/51360123137",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -56,20 +56,20 @@
   },
   "site": {
     "modules_documented": 10,
-    "objects_documented": 60
+    "objects_documented": 61
   },
   "pypi": {
     "checked": true,
-    "latest": "0.1.41",
+    "latest": "0.1.42",
     "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/i2mint/pdfdol && cd pdfdol\ngit checkout 4e977ceea623d127e2d1a7df6685d6b2de0b8ec5\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/i2mint/pdfdol && cd pdfdol\ngit checkout 665be03068a17d5dfbabdd1e39ca881235db741e\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": false,
     "notes": [
-      "The documented version (0.1.40) is behind the latest release on PyPI (0.1.41): `pip install pdfdol` gives newer code than these docs describe."
+      "The documented version (0.1.41) is behind the latest release on PyPI (0.1.42): `pip install pdfdol` gives newer code than these docs describe."
     ]
   }
 }
