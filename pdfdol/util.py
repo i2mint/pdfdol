@@ -20,9 +20,12 @@ def filter_suffixes_any_case(*suffixes: str) -> Callable:
     >>> is_pdf = filter_suffixes_any_case(".pdf")
     >>> list(is_pdf({"a.pdf": 1, "Z.PDF": 2, "notes.txt": 3}))
     ['a.pdf', 'Z.PDF']
+
+    A key that names no file (a number, say) is a ``TypeError``: nothing is left out
+    without a word.
     """
     suffixes = tuple(suffix.lower() for suffix in suffixes)
-    return filt_iter(filt=lambda key: str(key).lower().endswith(suffixes))
+    return filt_iter(filt=lambda key: os.fspath(key).lower().endswith(suffixes))
 
 
 filter_pdfs = filter_suffixes_any_case(".pdf")

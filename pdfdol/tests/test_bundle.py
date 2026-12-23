@@ -148,3 +148,9 @@ def test_filter_extensions_ignores_the_case_of_the_extension(key_order):
     out = concat_pdfs(src, filter_extensions=True, key_order=key_order, outline=True)
     titles = [o.title for o in _reader(out).outline]
     assert titles == ["Z.PDF", "a.pdf", "scan.PNG"]
+
+
+@pytest.mark.parametrize("key", [1, b"a.pdf", ("x", "a.pdf"), None])
+def test_filter_extensions_refuses_a_key_that_names_no_file(key):
+    with pytest.raises(TypeError):
+        concat_pdfs({key: _pdf(1), "b.pdf": _pdf(1)}, filter_extensions=True)
