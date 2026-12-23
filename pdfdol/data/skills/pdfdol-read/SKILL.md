@@ -138,7 +138,7 @@ concat_pdfs(store, filter_extensions=True)
 concat_pdfs(store, skip_errors=True)
 ```
 
-`filter_extensions=True` keeps: `.pdf`, `.png`, `.jpg`, `.jpeg`, `.bmp`,
+`filter_extensions=True` keeps, in any case: `.pdf`, `.png`, `.jpg`, `.jpeg`, `.bmp`,
 `.gif`, `.tiff`.  Images are automatically converted to PDF pages before
 merging.
 

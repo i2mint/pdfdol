@@ -10,10 +10,26 @@ from contextlib import redirect_stderr, nullcontext, suppress
 
 from dol import Pipe, filt_iter, wrap_kvs, Files
 
-filter_pdfs = filt_iter.suffixes(".pdf")
-filter_pdfs_and_images = filt_iter.suffixes(
-    (".pdf", ".png", ".jpg", ".jpeg", ".bmp", ".gif", ".tiff")
-)
+PDF_AND_IMAGE_SUFFIXES = (".pdf", ".png", ".jpg", ".jpeg", ".bmp", ".gif", ".tiff")
+
+
+def filter_suffixes_any_case(*suffixes: str) -> Callable:
+    """Make a function that keeps the keys of a mapping that end with one of ``suffixes``,
+    in any case.
+
+    >>> is_pdf = filter_suffixes_any_case(".pdf")
+    >>> list(is_pdf({"a.pdf": 1, "Z.PDF": 2, "notes.txt": 3}))
+    ['a.pdf', 'Z.PDF']
+
+    A key that names no file (a number, say) is a ``TypeError``: nothing is left out
+    without a word.
+    """
+    suffixes = tuple(suffix.lower() for suffix in suffixes)
+    return filt_iter(filt=lambda key: os.fspath(key).lower().endswith(suffixes))
+
+
+filter_pdfs = filter_suffixes_any_case(".pdf")
+filter_pdfs_and_images = filter_suffixes_any_case(*PDF_AND_IMAGE_SUFFIXES)
 
 PdfPages = Iterable[PageObject]
 Filepath = str

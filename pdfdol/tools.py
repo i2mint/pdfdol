@@ -14,9 +14,11 @@ import markdown
 import pdfkit
 import pypdf
 
-from dol import Pipe, cache_iter, wrap_kvs, Files, filt_iter
+from dol import Pipe, cache_iter, wrap_kvs, Files
 from pathlib import Path
 from operator import methodcaller
+
+from pdfdol.util import filter_pdfs_and_images
 
 # ---------------------------------------------------------------------------
 # Format Converter Registry
@@ -259,10 +261,6 @@ def ebook_convert_to_pdf(source, *, extension=None, ebook_convert_path=None):
             with suppress(OSError):
                 os.unlink(output_path)
 
-
-filter_pdfs_and_images = filt_iter.suffixes(
-    (".pdf", ".png", ".jpg", ".jpeg", ".bmp", ".gif", ".tiff")
-)
 
 # Define the allowed source kinds (added 'image')
 SrcKind = Literal["url", "html", "file", "md", "markdown", "text", "image", "ebook"]
@@ -1005,7 +1003,8 @@ def concat_pdfs(
         that attribute exists, and no file of that name (+'.pdf') exists.
         If `False`, the pdf bytes are returned.
     :param filter_extensions: If True, only files with recognized extensions
-        ('.pdf', '.png', '.jpg', '.jpeg', '.bmp', '.gif', '.tiff') are considered
+        ('.pdf', '.png', '.jpg', '.jpeg', '.bmp', '.gif', '.tiff', in any case) are
+        considered
     :param key_order: Callable (a sort key, applied to each key; the builtin ``sorted``
         means plain ascending order) or iterable of keys to sort the mapping
     :param toc: Add a contents page whose lines link to each document. ``True``, or a
