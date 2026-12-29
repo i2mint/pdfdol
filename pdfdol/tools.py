@@ -5,6 +5,7 @@ from typing import Literal, Any
 from collections.abc import Callable
 import os
 import io
+import re
 import shutil
 import subprocess
 import tempfile
@@ -266,6 +267,35 @@ def ebook_convert_to_pdf(source, *, extension=None, ebook_convert_path=None):
 SrcKind = Literal["url", "html", "file", "md", "markdown", "text", "image", "ebook"]
 
 
+# How the bytes of an image start (a match of the whole pattern, "." being any byte)
+_IMAGE_SIGNATURES = re.compile(
+    rb"\x89PNG\r\n\x1a\n"
+    rb"|\xff\xd8\xff"  # JPEG
+    rb"|GIF8[79]a"
+    rb"|BM.{4}\x00{4}"  # BMP: the file's size, then a reserved zero
+    rb"|II\*\x00|MM\x00\*"  # TIFF
+    rb"|RIFF.{4}WEBP",
+    re.DOTALL,
+)
+
+
+def _is_image_bytes(data: bytes) -> bool:
+    """Whether ``data`` is an image: by how it starts, else by asking Pillow, which knows
+    more formats.
+
+    >>> _is_image_bytes(b"GIF89a..."), _is_image_bytes(b"GIF is a format")
+    (True, False)
+    """
+    if _IMAGE_SIGNATURES.match(data):
+        return True
+    with suppress(Exception):  # Pillow raises many kinds of errors on what it cannot read
+        from PIL import Image
+
+        with Image.open(io.BytesIO(data)):
+            return True
+    return False
+
+
 def _resolve_src_kind(src: str) -> SrcKind:
     """
     Heuristically determine the kind of source provided.
@@ -298,16 +328,7 @@ def _resolve_src_kind(src: str) -> SrcKind:
         if src.startswith(b"%PDF"):
             return "file"  # treat as PDF file bytes
 
-        # try to quickly detect image bytes
-        try:
-            import imghdr
-
-            if imghdr.what(None, src) is not None:
-                return "image"
-        except Exception:
-            pass
-        # fallback to text
-        return "text"
+        return "image" if _is_image_bytes(src) else "text"
 
     s = src.strip()
     if s.startswith("http://") or s.startswith("https://"):
@@ -420,6 +441,26 @@ dflt_pdfkit_kwargs = {
     }
 }
 
+
+def _with_default_options(options: dict | None = None, *, page=None) -> dict:
+    """The default wkhtmltopdf options, with ``options`` over them.
+
+    An option can be named with or without its dashes, in any case, as in pdfkit. When
+    ``page`` is the text of a page, the options it sets itself, in pdfkit's
+    ``<meta name="pdfkit-...">`` tags, are left out of the defaults.
+
+    >>> options = _with_default_options({"--Page-Size": "Letter"})
+    >>> options["encoding"], options["--Page-Size"], "page-size" in options
+    ('UTF-8', 'Letter', False)
+    """
+    options = options or {}
+    given = {name.lower().removeprefix("--") for name in options}
+    if isinstance(page, str):
+        given.update(re.findall(r"""<meta [^>]*name=["']pdfkit-([^"']+)""", page))
+    defaults = dflt_pdfkit_kwargs["options"]
+    return {**{k: v for k, v in defaults.items() if k not in given}, **options}
+
+
 dflt_markdown_kwargs = {
     "extensions": ("extra", "tables"),
 }
@@ -432,8 +473,6 @@ def markdown_to_pdf(
     markdown_extensions=dflt_markdown_kwargs,
     **pdfkit_kwargs,
 ):
-    pdfkit_kwargs = {**dflt_pdfkit_kwargs, **pdfkit_kwargs}
-
     if isinstance(md_src, str) and os.path.isfile(md_src):
         md_file = md_src
         with open(md_file, encoding="utf-8") as f:
@@ -441,6 +480,8 @@ def markdown_to_pdf(
 
     # Convert Markdown to HTML
     html_text = markdown.markdown(md_src, **dflt_markdown_kwargs)
+    options = _with_default_options(pdfkit_kwargs.get("options"), page=html_text)
+    pdfkit_kwargs = {**dflt_pdfkit_kwargs, **pdfkit_kwargs, "options": options}
 
     if not callable(egress):
         pdf_target = egress
@@ -448,7 +489,7 @@ def markdown_to_pdf(
     else:
         # if egress is a function, we'll get the bytes for the PDF
         # and apply egress to them
-        pdf_bytes = pdfkit.from_string(html_text, None)
+        pdf_bytes = pdfkit.from_string(html_text, None, **pdfkit_kwargs)
         return egress(pdf_bytes)
 
 
@@ -505,7 +546,9 @@ def get_pdf(
             for the screen (grid, flex, sticky headers, scripts) with headless Chromium,
             then check the result for overlapping text. Applies to url/html/file sources;
             extra keyword arguments go to ``pdfdol.chromium.html_to_pdf_w_chromium``.
-        options: (optional) dict with wkhtmltopdf options, with or w/o '--'
+        options: (optional) dict with wkhtmltopdf options, with or w/o '--'. They are added
+            to the defaults (``dflt_pdfkit_kwargs``: UTF-8, A4, margins of 10 mm) and win
+            over them.
         toc: (optional) dict with toc-specific wkhtmltopdf options, with or w/o '--'
         cover: (optional) string with url/filename with a cover html page
         css: (optional) string with path to css file which will be added to a single input file
@@ -550,7 +593,7 @@ def get_pdf(
 
     _kwargs = dict(
         dflt_pdfkit_kwargs,
-        options=options,
+        options=options,  # the defaults are added below, once the kind is known
         toc=toc,
         cover=cover,
         css=css,
@@ -564,6 +607,10 @@ def get_pdf(
         src_kind = _resolve_src_kind(src)
     elif src_kind == "md":
         src_kind = "markdown"
+
+    if src_kind != "markdown":  # markdown_to_pdf adds them itself
+        page = src if src_kind == "text" else None
+        _kwargs["options"] = _with_default_options(options, page=page)
 
     if src_kind == "url":
         _kwargs.pop(
@@ -685,8 +732,13 @@ def _image_to_pdf(source):
 
 
 def _html_to_pdf(source):
+    """The path of an HTML file, or HTML itself (text or bytes), as PDF bytes."""
     if isinstance(source, bytes):
         source = source.decode("utf-8", errors="ignore")
+    elif os.path.isfile(source):
+        return any_to_pdf_bytes(os.fspath(source), src_kind="file")
+    elif "<" not in source and source.lower().endswith((".html", ".htm")):
+        raise FileNotFoundError(f"No such HTML file: {source}")
     return any_to_pdf_bytes(source, src_kind="html")
 
 

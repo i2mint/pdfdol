@@ -38,7 +38,6 @@ from typing import Union, Optional
 from collections.abc import Iterable, Callable
 from pdfdol.tools import concat_pdfs
 import base64
-import imghdr
 import io
 import markdown
 import pdfkit
