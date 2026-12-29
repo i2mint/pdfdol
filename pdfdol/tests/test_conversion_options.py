@@ -175,10 +175,18 @@ def test_html_that_ends_in_a_file_name_is_content(printed):
 
 
 def test_html_converter_says_when_the_file_is_missing(printed, tmp_path):
-    for absent in (tmp_path / "absent.html", str(tmp_path / "absent.html")):
-        with pytest.raises(FileNotFoundError, match="absent.html"):
+    path = tmp_path / "absent.html"
+    for absent in (path, str(path), tmp_path / "absent"):
+        with pytest.raises(FileNotFoundError, match="absent"):
             get_format_converter(".html")(absent)
     assert not printed
+
+
+POSTSCRIPT = b"""%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 10 10
+%%EndComments
+showpage
+"""
 
 
 def _image_bytes(format):
@@ -187,7 +195,9 @@ def _image_bytes(format):
     return buf.getvalue()
 
 
-@pytest.mark.parametrize("format", ["PNG", "JPEG", "GIF", "BMP", "TIFF", "WEBP", "PPM"])
+@pytest.mark.parametrize(
+    "format", ["PNG", "JPEG", "GIF", "BMP", "TIFF", "WEBP", "PPM", "SGI", "JPEG2000"]
+)
 def test_image_bytes_are_an_image_without_imghdr(monkeypatch, format):
     monkeypatch.setitem(sys.modules, "imghdr", None)  # as from Python 3.13 on
     data = _image_bytes(format)
@@ -201,6 +211,7 @@ def test_image_bytes_are_an_image_without_imghdr(monkeypatch, format):
         _image_bytes("PNG")[:20],
         b"BM\x0a\x0a\x00\x00\x00\x00\x00\x00",  # a size that holds line feeds
         b"RIFF\x0a\x0a\x00\x00WEBP",
+        b"II+\x00\x08\x00\x00\x00",  # BigTIFF
     ],
 )
 def test_image_cut_short_is_still_an_image(data):
@@ -214,7 +225,7 @@ def test_image_cut_short_is_still_an_image(data):
         b"BMW and Audi",
         b"GIF is a format",
         b"RIFF raff",
-        b"%!PS-Adobe-3.0 EPSF-3.0",
+        POSTSCRIPT,
         b"it starts with GIF89a",
         ACCENTS.encode(),
     ],

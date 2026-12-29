@@ -273,7 +273,7 @@ _IMAGE_SIGNATURES = re.compile(
     rb"|\xff\xd8\xff"  # JPEG
     rb"|GIF8[79]a"
     rb"|BM.{4}\x00{4}"  # BMP: the file's size, then a reserved zero
-    rb"|II\*\x00|MM\x00\*"  # TIFF
+    rb"|II[*+]\x00|MM\x00[*+]"  # TIFF, BigTIFF
     rb"|RIFF.{4}WEBP",
     re.DOTALL,
 )
@@ -281,7 +281,7 @@ _IMAGE_SIGNATURES = re.compile(
 
 # Other formats that Pillow is asked about. Not all it knows: it takes PostScript and some
 # random bytes for images too.
-_OTHER_IMAGE_FORMATS = ("PPM", "SGI", "SUN", "XBM", "ICO", "JPEG2000")
+_OTHER_IMAGE_FORMATS = ("PPM", "SGI", "SUN", "XBM", "JPEG2000")
 
 
 def _is_image_bytes(data: bytes) -> bool:
@@ -773,10 +773,12 @@ def _html_to_pdf(source):
     if isinstance(source, (bytes, bytearray)):
         source = source.decode("utf-8", errors="ignore")
         return any_to_pdf_bytes(source, src_kind="html")
+    is_path = not isinstance(source, str)
     source = os.fspath(source)
     if os.path.isfile(source):
         return any_to_pdf_bytes(source, src_kind="file")
-    if "<" not in source and source.lower().endswith((".html", ".htm")):
+    looks_like_path = "<" not in source and source.lower().endswith((".html", ".htm"))
+    if is_path or looks_like_path:
         raise FileNotFoundError(f"No such HTML file: {source}")
     return any_to_pdf_bytes(source, src_kind="html")
 
