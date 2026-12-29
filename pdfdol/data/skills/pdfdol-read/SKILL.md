@@ -155,8 +155,16 @@ merging.
 ```python
 from pdfdol.util import remove_empty_pages
 
-# Remove pages with little/no text
+# Remove pages with no text, image or drawing (scans and full-page figures stay)
 remove_empty_pages("input.pdf", "cleaned.pdf")
+
+# Remove every page without text, pictures included
+from functools import partial
+from pdfdol.util import is_page_empty
+
+remove_empty_pages(
+    "input.pdf", "cleaned.pdf", page_is_empty=partial(is_page_empty, text_only=True)
+)
 ```
 
 ## Building Custom Pipelines

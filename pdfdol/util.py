@@ -1,6 +1,7 @@
 """Utils for pdfdol"""
 
 from pypdf import PdfReader, PdfWriter, PageObject
+from pypdf.generic import ArrayObject, ContentStream, DictionaryObject
 from typing import Union
 from collections.abc import Iterable, Mapping, Callable, Iterable
 import io
@@ -80,10 +81,135 @@ def ensure_pages(pages: PdfPagesSpec) -> PdfPages:
     return pages
 
 
-def is_page_empty(page, min_n_characters: int = 1) -> bool:
-    """Check if a PDF page is empty."""
-    text = page.extract_text()
-    return len(text.strip()) < min_n_characters
+# Operators of a page's content stream (PDF 32000-1, tables 51 and 74)
+_FILL_OPERATORS = {b"f", b"F", b"f*"}
+_STROKE_OPERATORS = {b"S", b"s"}
+_FILL_AND_STROKE_OPERATORS = {b"B", b"B*", b"b", b"b*"}
+_IMAGE_OR_SHADING_OPERATORS = {b"INLINE IMAGE", b"sh"}
+# operator -> (what it colours, the colour space it implies; None: the current one)
+_COLOUR_OPERATORS = {
+    b"g": ("fill", "/DeviceGray"),
+    b"rg": ("fill", "/DeviceRGB"),
+    b"k": ("fill", "/DeviceCMYK"),
+    b"sc": ("fill", None),
+    b"scn": ("fill", None),
+    b"G": ("stroke", "/DeviceGray"),
+    b"RG": ("stroke", "/DeviceRGB"),
+    b"K": ("stroke", "/DeviceCMYK"),
+    b"SC": ("stroke", None),
+    b"SCN": ("stroke", None),
+}
+_COLOUR_SPACE_OPERATORS = {b"cs": "fill", b"CS": "stroke"}
+_WHITE = {
+    "/DeviceGray": (1,),
+    "/CalGray": (1,),
+    "/DeviceRGB": (1, 1, 1),
+    "/CalRGB": (1, 1, 1),
+    "/DeviceCMYK": (0, 0, 0, 0),
+}
+_ICC_SPACES = {1: "/DeviceGray", 3: "/DeviceRGB", 4: "/DeviceCMYK"}
+_ANNOTATIONS_WITHOUT_CONTENT = {"/Link", "/Popup"}
+
+
+def _entry(resources, category, name):
+    """The object that ``resources`` calls ``name``, or None."""
+    entries = resources.get(category)
+    entry = entries.get_object().get(name) if entries is not None else None
+    return entry.get_object() if entry is not None else None
+
+
+def _colour_space_name(name, resources):
+    """The family of a colour space; an ICC profile counts as the space it stands for."""
+    space = _entry(resources, "/ColorSpace", name)
+    if space is None:
+        return name
+    if not isinstance(space, list):
+        return space
+    if space[0] == "/ICCBased":
+        return _ICC_SPACES.get(space[1].get_object().get("/N"))
+    return space[0]
+
+
+def _draws_something(content, resources, pdf, *, white=(), seen=()) -> bool:
+    """Whether a content stream paints an image, a shading, a line or a shape.
+
+    Painting in white does not count: many programs paint a white background first.
+    A colour that cannot be told is taken as visible.
+    """
+    state = {"fill": "fill" in white, "stroke": "stroke" in white}  # is it white?
+    spaces = {}
+    saved = []
+    for operands, operator in content.operations:
+        if operator == b"q":
+            saved.append((dict(state), dict(spaces)))
+        elif operator == b"Q" and saved:
+            state, spaces = saved.pop()
+        elif operator in _COLOUR_SPACE_OPERATORS:
+            what = _COLOUR_SPACE_OPERATORS[operator]
+            spaces[what] = _colour_space_name(operands[0], resources)
+            state[what] = False
+        elif operator in _COLOUR_OPERATORS:
+            what, space = _COLOUR_OPERATORS[operator]
+            spaces[what] = space or spaces.get(what)
+            state[what] = tuple(operands) == _WHITE.get(spaces[what])
+        elif operator in _IMAGE_OR_SHADING_OPERATORS:
+            return True
+        elif operator in _FILL_OPERATORS and not state["fill"]:
+            return True
+        elif operator in _STROKE_OPERATORS and not state["stroke"]:
+            return True
+        elif operator in _FILL_AND_STROKE_OPERATORS and not all(state.values()):
+            return True
+        elif operator == b"Do":
+            xobject = _entry(resources, "/XObject", operands[0])
+            if xobject is None or any(xobject is form for form in seen):
+                continue
+            if xobject.get("/Subtype") != "/Form":
+                return True
+            if _draws_something(
+                ContentStream(xobject, pdf),
+                xobject.get("/Resources", resources).get_object(),
+                pdf,
+                white=[what for what, is_white in state.items() if is_white],
+                seen=(*seen, xobject),
+            ):
+                return True
+    return False
+
+
+def has_graphics(page: PageObject) -> bool:
+    """Whether a page shows something else than text: an image, a drawing, or an
+    annotation other than a link (a signature, a stamp, handwriting).
+
+    A page too damaged to tell counts as one that does.
+    """
+    try:
+        annotations = page.get("/Annots", ArrayObject()).get_object() or ()
+        for annotation in filter(None, (a.get_object() for a in annotations)):
+            if annotation.get("/Subtype") not in _ANNOTATIONS_WITHOUT_CONTENT:
+                return True
+        content = page.get_contents()
+        if content is None:
+            return False
+        resources = page.get("/Resources", DictionaryObject()).get_object()
+        return _draws_something(content, resources, page.pdf)
+    except Exception:  # damaged files fail in many ways, and losing a page is worse
+        return True
+
+
+def is_page_empty(
+    page: PageObject, min_n_characters: int = 1, *, text_only: bool = False
+) -> bool:
+    """Whether a PDF page has fewer than ``min_n_characters`` characters of text, and
+    no image or drawing either.
+
+    A scanned page has no text that can be read, but it is not empty. The scan of a blank
+    sheet is an image like any other, so it is not empty either. With ``text_only=True``
+    images and drawings are not looked at.
+    """
+    if len(page.extract_text().strip()) >= min_n_characters:
+        return False
+    return text_only or not has_graphics(page)
 
 
 def remove_empty_pages(
@@ -93,7 +219,12 @@ def remove_empty_pages(
     page_is_empty: Callable = None,
     suppress_warnings: bool = True,
 ):
-    """Remove empty pages from a PDF file."""
+    """Remove empty pages from a PDF file: those with no text, image or drawing.
+
+    ``page_is_empty`` decides which pages go; the default is :func:`is_page_empty`. To
+    remove every page without text, pictures included, pass
+    ``functools.partial(is_page_empty, text_only=True)``.
+    """
 
     if isinstance(pages, str) and output_path is None:
         filepath = pages
