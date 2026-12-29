@@ -12,11 +12,13 @@ from pypdf.generic import (
     DictionaryObject,
     FloatObject,
     NameObject,
+    NullObject,
     NumberObject,
 )
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen import canvas
 
+from pdfdol import util
 from pdfdol.util import is_page_empty, remove_empty_pages
 
 PAGE = (200, 200)
@@ -71,10 +73,12 @@ def _colour_space(*definition):
     )
 
 
-def _icc(n):
+def _icc(n, colour_range=None):
     profile = DecodedStreamObject()
     profile.set_data(b"")
     profile[NameObject("/N")] = NumberObject(n)
+    if colour_range:
+        profile[NameObject("/Range")] = ArrayObject(map(NumberObject, colour_range))
     return _colour_space(NameObject("/ICCBased"), profile)
 
 
@@ -106,6 +110,27 @@ def _empty_form(c):
     c.doForm("nothing")
 
 
+def _page_with_annotations(annotations):
+    page = _page(b"")
+    page[NameObject("/Annots")] = annotations
+    return page
+
+
+def _page_of_forms(forms, content=b"/A Do"):
+    """A page with these forms, ``{name: content}``, which have no resources of their own."""
+    xobjects = DictionaryObject()
+    for name, form_content in forms.items():
+        form = DecodedStreamObject()
+        form.set_data(form_content)
+        form[NameObject("/Type")] = NameObject("/XObject")
+        form[NameObject("/Subtype")] = NameObject("/Form")
+        form[NameObject("/BBox")] = ArrayObject(map(NumberObject, (0, 0, *PAGE)))
+        xobjects[NameObject(name)] = form
+    resources = DictionaryObject({NameObject("/XObject"): xobjects})
+    return _page(content, resources=resources)
+
+
+LINK = {NameObject("/Subtype"): NameObject("/Link")}
 FULL_PAGE = b"0 0 200 200 re f"
 INLINE_IMAGE = b"q 90 0 0 90 0 0 cm BI /W 1 /H 1 /CS /G /BPC 8 ID \x00 EI Q"
 
@@ -126,6 +151,25 @@ PAGES_WITH_CONTENT = {
     ),
     "colour of an unknown space": lambda: _page(b"/Cs9 cs 1 1 1 sc " + FULL_PAGE),
     "ink annotation": lambda: _page(b"", annotation="/Ink"),
+    "name of a missing object": lambda: _page(b"/Im9 Do"),
+    "white fill, black stroke": lambda: _page(b"1 g 0 0 90 90 re B"),
+    "black fill, white stroke": lambda: _page(b"1 G 0 0 90 90 re b*"),
+    "black stroke beside a white fill": lambda: _page(b"1 g 0 0 90 90 re S"),
+    "black again in a new colour space": lambda: _page(
+        b"1 g /DeviceRGB cs " + FULL_PAGE
+    ),
+    "shading": lambda: _page(b"/Sh1 sh"),
+    "lab colour in an icc profile": lambda: _page(
+        b"/Cs1 cs 1 1 1 sc " + FULL_PAGE,
+        resources=_icc(3, (0, 100, -128, 127, -128, 127)),
+    ),
+    "black form": lambda: _page_of_forms({"/A": FULL_PAGE}),
+    "form in black after the same in white": lambda: _page_of_forms(
+        {"/A": FULL_PAGE}, b"q 1 g /A Do Q /A Do"
+    ),
+    "form in a form, named by the page": lambda: _page_of_forms(
+        {"/A": b"/B Do", "/B": FULL_PAGE}
+    ),
     "damaged content": lambda: _page(b"Do"),
 }
 
@@ -140,7 +184,17 @@ EMPTY_PAGES = {
     ),
     "path used only to clip": lambda: _page(b"0 0 200 200 re W n"),
     "empty form": lambda: _drawn_page(_empty_form),
-    "name of a missing object": lambda: _page(b"/Im9 Do"),
+    "null annotation": lambda: _page_with_annotations(NullObject()),
+    "null and link annotations": lambda: _page_with_annotations(
+        ArrayObject([NullObject(), DictionaryObject(LINK)])
+    ),
+    "white fill and stroke": lambda: _page(b"1 g 1 G 0 0 90 90 re B"),
+    "white stroke": lambda: _page(b"1 G 0 0 90 90 re S"),
+    "white form": lambda: _page_of_forms({"/A": b"1 g " + FULL_PAGE}),
+    "white passed on to a form": lambda: _page_of_forms(
+        {"/A": FULL_PAGE}, b"1 g /A Do"
+    ),
+    "form that paints itself": lambda: _page_of_forms({"/A": b"/A Do"}),
     "link": lambda: _page(b"", annotation="/Link"),
 }
 
@@ -158,6 +212,28 @@ def test_page_with_nothing_to_see_is_empty(name):
 def test_text_only_looks_at_the_text_alone():
     assert is_page_empty(PAGES_WITH_CONTENT["image"](), text_only=True)
     assert not is_page_empty(PAGES_WITH_CONTENT["text"](), text_only=True)
+
+
+def test_min_n_characters_is_about_the_text_only():
+    short = PAGES_WITH_CONTENT["text"]()
+    assert is_page_empty(short, 50)
+    assert not is_page_empty(short, 5)
+
+
+def test_each_form_is_read_once(monkeypatch):
+    reads = []
+
+    class CountedStream(util.ContentStream):
+        def __init__(self, *args, **kwargs):
+            reads.append(1)
+            super().__init__(*args, **kwargs)
+
+    monkeypatch.setattr(util, "ContentStream", CountedStream)
+    names = [f"/F{i}" for i in range(12)]  # each paints the next one twice
+    forms = {a: f"{b} Do {b} Do".encode() for a, b in zip(names, names[1:])}
+    page = _page_of_forms({**forms, names[-1]: b""}, b"/F0 Do")
+    assert not util.has_graphics(page)
+    assert len(reads) == len(names)
 
 
 def _five_page_pdf(path):

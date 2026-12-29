@@ -126,17 +126,25 @@ def _colour_space_name(name, resources):
     if not isinstance(space, list):
         return space
     if space[0] == "/ICCBased":
-        return _ICC_SPACES.get(space[1].get_object().get("/N"))
+        profile = space[1].get_object()
+        if "/Range" in profile:  # not from 0 to 1: white is somewhere else (Lab)
+            return None
+        return _ICC_SPACES.get(profile.get("/N"))
     return space[0]
 
 
-def _draws_something(content, resources, pdf, *, white=(), seen=()) -> bool:
+def _draws_something(content, resources, pdf, *, white=None, visited=None) -> bool:
     """Whether a content stream paints an image, a shading, a line or a shape.
 
     Painting in white does not count: many programs paint a white background first.
-    A colour that cannot be told is taken as visible.
+    A colour or an object that cannot be told is taken as visible.
+
+    ``white`` says whether the fill and the stroke colours are white at the start.
+    ``visited`` holds the forms already looked at, so that each is read once, however
+    often the page paints it.
     """
-    state = {"fill": "fill" in white, "stroke": "stroke" in white}  # is it white?
+    state = dict(white or {"fill": False, "stroke": False})
+    visited = {} if visited is None else visited
     spaces = {}
     saved = []
     for operands, operator in content.operations:
@@ -162,16 +170,16 @@ def _draws_something(content, resources, pdf, *, white=(), seen=()) -> bool:
             return True
         elif operator == b"Do":
             xobject = _entry(resources, "/XObject", operands[0])
-            if xobject is None or any(xobject is form for form in seen):
-                continue
-            if xobject.get("/Subtype") != "/Form":
+            if xobject is None or xobject.get("/Subtype") != "/Form":
                 return True
+            own_resources = xobject.get("/Resources", resources).get_object()
+            visit = (id(xobject), id(own_resources), *state.values())
+            if visit in visited:
+                continue
+            visited[visit] = xobject, own_resources  # kept alive, so the ids stay theirs
+            form = ContentStream(xobject, pdf)
             if _draws_something(
-                ContentStream(xobject, pdf),
-                xobject.get("/Resources", resources).get_object(),
-                pdf,
-                white=[what for what, is_white in state.items() if is_white],
-                seen=(*seen, xobject),
+                form, own_resources, pdf, white=state, visited=visited
             ):
                 return True
     return False
@@ -184,8 +192,11 @@ def has_graphics(page: PageObject) -> bool:
     A page too damaged to tell counts as one that does.
     """
     try:
-        annotations = page.get("/Annots", ArrayObject()).get_object() or ()
-        for annotation in filter(None, (a.get_object() for a in annotations)):
+        annotations = page.get("/Annots", ArrayObject()).get_object()
+        for annotation in annotations if isinstance(annotations, list) else ():
+            annotation = annotation.get_object()
+            if not isinstance(annotation, dict):  # null, or missing from the file
+                continue
             if annotation.get("/Subtype") not in _ANNOTATIONS_WITHOUT_CONTENT:
                 return True
         content = page.get_contents()
@@ -204,7 +215,8 @@ def is_page_empty(
     no image or drawing either.
 
     A scanned page has no text that can be read, but it is not empty. The scan of a blank
-    sheet is an image like any other, so it is not empty either. With ``text_only=True``
+    sheet is an image like any other, so it is not empty either. Text that is there but
+    reads as nothing but spaces does not count. With ``text_only=True``
     images and drawings are not looked at.
     """
     if len(page.extract_text().strip()) >= min_n_characters:
