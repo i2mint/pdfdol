@@ -97,10 +97,50 @@ def test_an_option_replaces_its_default_and_no_other(printed, kind, name):
     assert given == {name: "Letter"}
 
 
-def test_an_option_in_the_page_replaces_the_default(printed):
-    page = '<meta name="pdfkit-page-size" content="Legal"><p>x</p>'
-    get_pdf(page, src_kind="text")
+@pytest.mark.parametrize("name", ["page-size", "Page-Size", "--page-size"])
+@pytest.mark.parametrize("kind", ["text", "markdown"])
+def test_an_option_in_the_page_replaces_the_default(printed, kind, name):
+    page = f'<meta name="pdfkit-{name}" content="Legal"><p>x</p>'
+    get_pdf(page, src_kind=kind)
     assert _options(printed[0])["--page-size"] == "Legal"
+
+
+@pytest.mark.parametrize("kind", ["text", "markdown"])
+def test_options_in_the_page_have_the_prefix_of_the_configuration(printed, kind):
+    configuration = pdfkit.pdfkit.Configuration()
+    configuration.meta_tag_prefix = "acme-"
+    ours = '<meta name="acme-page-size" content="Legal"><p>x</p>'
+    other = '<meta name="pdfkit-page-size" content="Legal"><p>x</p>'
+    for page in (ours, other):
+        get_pdf(page, src_kind=kind, configuration=configuration)
+    assert [_options(run)["--page-size"] for run in printed] == ["Legal", "A4"]
+
+
+def test_the_default_stays_where_pdfkit_does_not_read_the_page(printed):
+    page = '<html><meta name="pdfkit-page-size" content="Legal"><p>x</p></html>'
+    get_pdf(page, src_kind="html")
+    assert _options(printed[0])["--page-size"] == "A4"
+
+
+def test_none_leaves_a_default_out_and_other_flags_in(printed):
+    options = {"margin-top": None, "no-outline": None}
+    get_pdf(SOURCES["html"], src_kind="html", options=options)
+    args = printed[0][0]
+    assert "--margin-top" not in args
+    assert "--no-outline" in args and "--margin-left" in args
+
+
+@pytest.mark.parametrize("part, side", [("header", "top"), ("footer", "bottom")])
+def test_the_margin_of_a_header_or_footer_is_left_to_wkhtmltopdf(printed, part, side):
+    get_pdf(SOURCES["html"], src_kind="html", options={f"{part}-html": "part.html"})
+    get_pdf(
+        SOURCES["html"],
+        src_kind="html",
+        options={f"{part}-html": "part.html", f"margin-{side}": "30mm"},
+    )
+    assert f"--margin-{side}" not in printed[0][0]
+    assert "--margin-left" in printed[0][0]
+    assert _options(printed[1])[f"--margin-{side}"] == "30mm"
 
 
 @pytest.mark.parametrize("egress", [None, len])
@@ -123,13 +163,21 @@ def test_html_converter_takes_content_too(printed):
     convert = get_format_converter(".html")
     convert(page)
     convert(page.encode())
+    convert(bytearray(page.encode()))
     key_and_value_to_pdf_bytes("tides.html", page.encode())
-    assert [given for _, given in printed] == [page.encode()] * 3
+    assert [given for _, given in printed] == [page.encode()] * 4
+
+
+def test_html_that_ends_in_a_file_name_is_content(printed):
+    page = "<p>see tides.html"
+    get_format_converter(".html")(page)
+    assert printed[0][1] == page.encode()
 
 
 def test_html_converter_says_when_the_file_is_missing(printed, tmp_path):
-    with pytest.raises(FileNotFoundError, match="absent.html"):
-        get_format_converter(".html")(str(tmp_path / "absent.html"))
+    for absent in (tmp_path / "absent.html", str(tmp_path / "absent.html")):
+        with pytest.raises(FileNotFoundError, match="absent.html"):
+            get_format_converter(".html")(absent)
     assert not printed
 
 
@@ -147,12 +195,29 @@ def test_image_bytes_are_an_image_without_imghdr(monkeypatch, format):
     assert _resolve_src_kind(bytearray(data)) == "image"
 
 
-def test_image_cut_short_is_still_an_image():
-    assert _resolve_src_kind(_image_bytes("PNG")[:20]) == "image"
+@pytest.mark.parametrize(
+    "data",
+    [
+        _image_bytes("PNG")[:20],
+        b"BM\x0a\x0a\x00\x00\x00\x00\x00\x00",  # a size that holds line feeds
+        b"RIFF\x0a\x0a\x00\x00WEBP",
+    ],
+)
+def test_image_cut_short_is_still_an_image(data):
+    assert _resolve_src_kind(data) == "image"
 
 
 @pytest.mark.parametrize(
-    "text", [b"", b"BMW and Audi", b"GIF is a format", b"RIFF raff", ACCENTS.encode()]
+    "text",
+    [
+        b"",
+        b"BMW and Audi",
+        b"GIF is a format",
+        b"RIFF raff",
+        b"%!PS-Adobe-3.0 EPSF-3.0",
+        b"it starts with GIF89a",
+        ACCENTS.encode(),
+    ],
 )
 def test_text_bytes_are_text(text):
     assert _resolve_src_kind(text) == "text"
