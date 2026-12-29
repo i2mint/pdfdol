@@ -1,6 +1,6 @@
 # About this build
 
-This documentation was built on **2026-12-29 20:34 UTC** from commit 8cb8e6f on branch master, for **pdfdol 0.1.42** (from pyproject.toml).
+This documentation was built on **2026-12-29 20:37 UTC** from commit 8c9f5c8 on branch master, for **pdfdol 0.1.43** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -9,7 +9,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 8cb8e6f6cebbb2ae02d313d630e86e0508504fc5 |
+| Commit              | 8c9f5c8485fda82e067e665e03a224f978dad3f5 |
 | Branch              | master                                   |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -20,9 +20,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/pdfdol                                                                 |
-| Run          | 52607980787                                                                   |
+| Run          | 52608601867                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 8cb8e6f6cebbb2ae02d313d630e86e0508504fc5 (in the history of the built commit) |
+| Event commit | 8c9f5c8485fda82e067e665e03a224f978dad3f5 (in the history of the built commit) |
 
 ## Tools
 
@@ -47,13 +47,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.1.42, the same as the documented version.
+Latest release: 0.1.43, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/pdfdol && cd pdfdol
-git checkout 8cb8e6f6cebbb2ae02d313d630e86e0508504fc5
+git checkout 8c9f5c8485fda82e067e665e03a224f978dad3f5
 pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

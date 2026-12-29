@@ -41,7 +41,7 @@
   <link rel=preload as=script href="../../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
 <link rel=preload as=script href="../../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="../../_static/documentation_options.js?v=05fb4756"></script>
+    <script src="../../_static/documentation_options.js?v=a183c34f"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.42" />
+  <meta name="docsearch:version" content="0.1.43" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -716,6 +716,7 @@ window.runMermaid = runMermaid;</script>
 <span></span><span class="sd">"""Utils for pdfdol"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">pypdf</span><span class="w"> </span><span class="kn">import</span> <span class="n">PdfReader</span><span class="p">,</span> <span class="n">PdfWriter</span><span class="p">,</span> <span class="n">PageObject</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pypdf.generic</span><span class="w"> </span><span class="kn">import</span> <span class="n">ArrayObject</span><span class="p">,</span> <span class="n">ContentStream</span><span class="p">,</span> <span class="n">DictionaryObject</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Union</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">,</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Iterable</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
@@ -807,12 +808,152 @@ window.runMermaid = runMermaid;</script>
 
 
 
+<span class="c1"># Operators of a page's content stream (PDF 32000-1, tables 51 and 74)</span>
+<span class="n">_FILL_OPERATORS</span> <span class="o">=</span> <span class="p">{</span><span class="sa">b</span><span class="s2">"f"</span><span class="p">,</span> <span class="sa">b</span><span class="s2">"F"</span><span class="p">,</span> <span class="sa">b</span><span class="s2">"f*"</span><span class="p">}</span>
+<span class="n">_STROKE_OPERATORS</span> <span class="o">=</span> <span class="p">{</span><span class="sa">b</span><span class="s2">"S"</span><span class="p">,</span> <span class="sa">b</span><span class="s2">"s"</span><span class="p">}</span>
+<span class="n">_FILL_AND_STROKE_OPERATORS</span> <span class="o">=</span> <span class="p">{</span><span class="sa">b</span><span class="s2">"B"</span><span class="p">,</span> <span class="sa">b</span><span class="s2">"B*"</span><span class="p">,</span> <span class="sa">b</span><span class="s2">"b"</span><span class="p">,</span> <span class="sa">b</span><span class="s2">"b*"</span><span class="p">}</span>
+<span class="n">_IMAGE_OR_SHADING_OPERATORS</span> <span class="o">=</span> <span class="p">{</span><span class="sa">b</span><span class="s2">"INLINE IMAGE"</span><span class="p">,</span> <span class="sa">b</span><span class="s2">"sh"</span><span class="p">}</span>
+<span class="c1"># operator -&gt; (what it colours, the colour space it implies; None: the current one)</span>
+<span class="n">_COLOUR_OPERATORS</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="sa">b</span><span class="s2">"g"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"fill"</span><span class="p">,</span> <span class="s2">"/DeviceGray"</span><span class="p">),</span>
+    <span class="sa">b</span><span class="s2">"rg"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"fill"</span><span class="p">,</span> <span class="s2">"/DeviceRGB"</span><span class="p">),</span>
+    <span class="sa">b</span><span class="s2">"k"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"fill"</span><span class="p">,</span> <span class="s2">"/DeviceCMYK"</span><span class="p">),</span>
+    <span class="sa">b</span><span class="s2">"sc"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"fill"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+    <span class="sa">b</span><span class="s2">"scn"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"fill"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+    <span class="sa">b</span><span class="s2">"G"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"stroke"</span><span class="p">,</span> <span class="s2">"/DeviceGray"</span><span class="p">),</span>
+    <span class="sa">b</span><span class="s2">"RG"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"stroke"</span><span class="p">,</span> <span class="s2">"/DeviceRGB"</span><span class="p">),</span>
+    <span class="sa">b</span><span class="s2">"K"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"stroke"</span><span class="p">,</span> <span class="s2">"/DeviceCMYK"</span><span class="p">),</span>
+    <span class="sa">b</span><span class="s2">"SC"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"stroke"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+    <span class="sa">b</span><span class="s2">"SCN"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"stroke"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+<span class="p">}</span>
+<span class="n">_COLOUR_SPACE_OPERATORS</span> <span class="o">=</span> <span class="p">{</span><span class="sa">b</span><span class="s2">"cs"</span><span class="p">:</span> <span class="s2">"fill"</span><span class="p">,</span> <span class="sa">b</span><span class="s2">"CS"</span><span class="p">:</span> <span class="s2">"stroke"</span><span class="p">}</span>
+<span class="n">_WHITE</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"/DeviceGray"</span><span class="p">:</span> <span class="p">(</span><span class="mi">1</span><span class="p">,),</span>
+    <span class="s2">"/CalGray"</span><span class="p">:</span> <span class="p">(</span><span class="mi">1</span><span class="p">,),</span>
+    <span class="s2">"/DeviceRGB"</span><span class="p">:</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span>
+    <span class="s2">"/CalRGB"</span><span class="p">:</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span>
+    <span class="s2">"/DeviceCMYK"</span><span class="p">:</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
+<span class="p">}</span>
+<span class="n">_ICC_SPACES</span> <span class="o">=</span> <span class="p">{</span><span class="mi">1</span><span class="p">:</span> <span class="s2">"/DeviceGray"</span><span class="p">,</span> <span class="mi">3</span><span class="p">:</span> <span class="s2">"/DeviceRGB"</span><span class="p">,</span> <span class="mi">4</span><span class="p">:</span> <span class="s2">"/DeviceCMYK"</span><span class="p">}</span>
+<span class="n">_ANNOTATIONS_WITHOUT_CONTENT</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"/Link"</span><span class="p">,</span> <span class="s2">"/Popup"</span><span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_entry</span><span class="p">(</span><span class="n">resources</span><span class="p">,</span> <span class="n">category</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The object that ``resources`` calls ``name``, or None."""</span>
+    <span class="n">entries</span> <span class="o">=</span> <span class="n">resources</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">category</span><span class="p">)</span>
+    <span class="n">entry</span> <span class="o">=</span> <span class="n">entries</span><span class="o">.</span><span class="n">get_object</span><span class="p">()</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="k">if</span> <span class="n">entries</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
+    <span class="k">return</span> <span class="n">entry</span><span class="o">.</span><span class="n">get_object</span><span class="p">()</span> <span class="k">if</span> <span class="n">entry</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_colour_space_name</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">resources</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The family of a colour space; an ICC profile counts as the space it stands for."""</span>
+    <span class="n">space</span> <span class="o">=</span> <span class="n">_entry</span><span class="p">(</span><span class="n">resources</span><span class="p">,</span> <span class="s2">"/ColorSpace"</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">space</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">name</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">space</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">space</span>
+    <span class="k">if</span> <span class="n">space</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"/ICCBased"</span><span class="p">:</span>
+        <span class="n">profile</span> <span class="o">=</span> <span class="n">space</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">get_object</span><span class="p">()</span>
+        <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">bound</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">bound</span> <span class="ow">in</span> <span class="n">profile</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/Range"</span><span class="p">,</span> <span class="p">())):</span>  <span class="c1"># Lab, say</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="k">return</span> <span class="n">_ICC_SPACES</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">profile</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/N"</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">space</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_draws_something</span><span class="p">(</span><span class="n">content</span><span class="p">,</span> <span class="n">resources</span><span class="p">,</span> <span class="n">pdf</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">white</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">visited</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether a content stream paints an image, a shading, a line or a shape.</span>
+
+<span class="sd">    Painting in white does not count: many programs paint a white background first.</span>
+<span class="sd">    A colour or an object that cannot be told is taken as visible.</span>
+
+<span class="sd">    ``white`` says whether the fill and the stroke colours are white at the start.</span>
+<span class="sd">    ``visited`` holds the forms already looked at, so that each is read once for the same</span>
+<span class="sd">    resources and colours, however often the page paints it.</span>
+<span class="sd">    """</span>
+    <span class="n">state</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">white</span> <span class="ow">or</span> <span class="p">{</span><span class="s2">"fill"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span> <span class="s2">"stroke"</span><span class="p">:</span> <span class="kc">False</span><span class="p">})</span>
+    <span class="n">visited</span> <span class="o">=</span> <span class="p">{}</span> <span class="k">if</span> <span class="n">visited</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">visited</span>
+    <span class="n">spaces</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">saved</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">operands</span><span class="p">,</span> <span class="n">operator</span> <span class="ow">in</span> <span class="n">content</span><span class="o">.</span><span class="n">operations</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">operator</span> <span class="o">==</span> <span class="sa">b</span><span class="s2">"q"</span><span class="p">:</span>
+            <span class="n">saved</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="nb">dict</span><span class="p">(</span><span class="n">state</span><span class="p">),</span> <span class="nb">dict</span><span class="p">(</span><span class="n">spaces</span><span class="p">)))</span>
+        <span class="k">elif</span> <span class="n">operator</span> <span class="o">==</span> <span class="sa">b</span><span class="s2">"Q"</span><span class="p">:</span>  <span class="c1"># without its "q", the colours cannot be told</span>
+            <span class="n">state</span><span class="p">,</span> <span class="n">spaces</span> <span class="o">=</span> <span class="n">saved</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span> <span class="k">if</span> <span class="n">saved</span> <span class="k">else</span> <span class="p">(</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span> <span class="p">{})</span>
+        <span class="k">elif</span> <span class="n">operator</span> <span class="ow">in</span> <span class="n">_COLOUR_SPACE_OPERATORS</span><span class="p">:</span>
+            <span class="n">what</span> <span class="o">=</span> <span class="n">_COLOUR_SPACE_OPERATORS</span><span class="p">[</span><span class="n">operator</span><span class="p">]</span>
+            <span class="n">spaces</span><span class="p">[</span><span class="n">what</span><span class="p">]</span> <span class="o">=</span> <span class="n">_colour_space_name</span><span class="p">(</span><span class="n">operands</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">resources</span><span class="p">)</span>
+            <span class="n">state</span><span class="p">[</span><span class="n">what</span><span class="p">]</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="k">elif</span> <span class="n">operator</span> <span class="ow">in</span> <span class="n">_COLOUR_OPERATORS</span><span class="p">:</span>
+            <span class="n">what</span><span class="p">,</span> <span class="n">space</span> <span class="o">=</span> <span class="n">_COLOUR_OPERATORS</span><span class="p">[</span><span class="n">operator</span><span class="p">]</span>
+            <span class="n">spaces</span><span class="p">[</span><span class="n">what</span><span class="p">]</span> <span class="o">=</span> <span class="n">space</span> <span class="ow">or</span> <span class="n">spaces</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">what</span><span class="p">)</span>
+            <span class="n">state</span><span class="p">[</span><span class="n">what</span><span class="p">]</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">operands</span><span class="p">)</span> <span class="o">==</span> <span class="n">_WHITE</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">spaces</span><span class="p">[</span><span class="n">what</span><span class="p">])</span>
+        <span class="k">elif</span> <span class="n">operator</span> <span class="ow">in</span> <span class="n">_IMAGE_OR_SHADING_OPERATORS</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">True</span>
+        <span class="k">elif</span> <span class="n">operator</span> <span class="ow">in</span> <span class="n">_FILL_OPERATORS</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">state</span><span class="p">[</span><span class="s2">"fill"</span><span class="p">]:</span>
+            <span class="k">return</span> <span class="kc">True</span>
+        <span class="k">elif</span> <span class="n">operator</span> <span class="ow">in</span> <span class="n">_STROKE_OPERATORS</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">state</span><span class="p">[</span><span class="s2">"stroke"</span><span class="p">]:</span>
+            <span class="k">return</span> <span class="kc">True</span>
+        <span class="k">elif</span> <span class="n">operator</span> <span class="ow">in</span> <span class="n">_FILL_AND_STROKE_OPERATORS</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="n">state</span><span class="o">.</span><span class="n">values</span><span class="p">()):</span>
+            <span class="k">return</span> <span class="kc">True</span>
+        <span class="k">elif</span> <span class="n">operator</span> <span class="o">==</span> <span class="sa">b</span><span class="s2">"Do"</span><span class="p">:</span>
+            <span class="n">xobject</span> <span class="o">=</span> <span class="n">_entry</span><span class="p">(</span><span class="n">resources</span><span class="p">,</span> <span class="s2">"/XObject"</span><span class="p">,</span> <span class="n">operands</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+            <span class="k">if</span> <span class="n">xobject</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">xobject</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/Subtype"</span><span class="p">)</span> <span class="o">!=</span> <span class="s2">"/Form"</span><span class="p">:</span>
+                <span class="k">return</span> <span class="kc">True</span>
+            <span class="n">own_resources</span> <span class="o">=</span> <span class="n">xobject</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/Resources"</span><span class="p">,</span> <span class="n">resources</span><span class="p">)</span><span class="o">.</span><span class="n">get_object</span><span class="p">()</span>
+            <span class="n">visit</span> <span class="o">=</span> <span class="p">(</span><span class="nb">id</span><span class="p">(</span><span class="n">xobject</span><span class="p">),</span> <span class="nb">id</span><span class="p">(</span><span class="n">own_resources</span><span class="p">),</span> <span class="o">*</span><span class="n">state</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+            <span class="k">if</span> <span class="n">visit</span> <span class="ow">in</span> <span class="n">visited</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="n">visited</span><span class="p">[</span><span class="n">visit</span><span class="p">]</span> <span class="o">=</span> <span class="n">xobject</span><span class="p">,</span> <span class="n">own_resources</span>  <span class="c1"># kept alive, so the ids stay theirs</span>
+            <span class="n">form</span> <span class="o">=</span> <span class="n">ContentStream</span><span class="p">(</span><span class="n">xobject</span><span class="p">,</span> <span class="n">pdf</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">_draws_something</span><span class="p">(</span>
+                <span class="n">form</span><span class="p">,</span> <span class="n">own_resources</span><span class="p">,</span> <span class="n">pdf</span><span class="p">,</span> <span class="n">white</span><span class="o">=</span><span class="n">state</span><span class="p">,</span> <span class="n">visited</span><span class="o">=</span><span class="n">visited</span>
+            <span class="p">):</span>
+                <span class="k">return</span> <span class="kc">True</span>
+    <span class="k">return</span> <span class="kc">False</span>
+
+
+<div class="viewcode-block" id="has_graphics">
+<a class="viewcode-back" href="../../_autosummary/pdfdol.util.html#pdfdol.util.has_graphics">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">has_graphics</span><span class="p">(</span><span class="n">page</span><span class="p">:</span> <span class="n">PageObject</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether a page shows something else than text: an image, a drawing, or an</span>
+<span class="sd">    annotation other than a link (a signature, a stamp, handwriting).</span>
+
+<span class="sd">    A page too damaged to tell counts as one that does.</span>
+<span class="sd">    """</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">annotations</span> <span class="o">=</span> <span class="n">page</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/Annots"</span><span class="p">,</span> <span class="n">ArrayObject</span><span class="p">())</span><span class="o">.</span><span class="n">get_object</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">annotation</span> <span class="ow">in</span> <span class="n">annotations</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">annotations</span><span class="p">,</span> <span class="nb">list</span><span class="p">)</span> <span class="k">else</span> <span class="p">():</span>
+            <span class="n">annotation</span> <span class="o">=</span> <span class="n">annotation</span><span class="o">.</span><span class="n">get_object</span><span class="p">()</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">annotation</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>  <span class="c1"># null, or missing from the file</span>
+                <span class="k">continue</span>
+            <span class="k">if</span> <span class="n">annotation</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/Subtype"</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_ANNOTATIONS_WITHOUT_CONTENT</span><span class="p">:</span>
+                <span class="k">return</span> <span class="kc">True</span>
+        <span class="n">content</span> <span class="o">=</span> <span class="n">page</span><span class="o">.</span><span class="n">get_contents</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">content</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="n">resources</span> <span class="o">=</span> <span class="n">page</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/Resources"</span><span class="p">,</span> <span class="n">DictionaryObject</span><span class="p">())</span><span class="o">.</span><span class="n">get_object</span><span class="p">()</span>
+        <span class="k">return</span> <span class="n">_draws_something</span><span class="p">(</span><span class="n">content</span><span class="p">,</span> <span class="n">resources</span><span class="p">,</span> <span class="n">page</span><span class="o">.</span><span class="n">pdf</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>  <span class="c1"># damaged files fail in many ways, and losing a page is worse</span>
+        <span class="k">return</span> <span class="kc">True</span></div>
+
+
+
 <div class="viewcode-block" id="is_page_empty">
 <a class="viewcode-back" href="../../_autosummary/pdfdol.util.html#pdfdol.util.is_page_empty">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">is_page_empty</span><span class="p">(</span><span class="n">page</span><span class="p">,</span> <span class="n">min_n_characters</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Check if a PDF page is empty."""</span>
-    <span class="n">text</span> <span class="o">=</span> <span class="n">page</span><span class="o">.</span><span class="n">extract_text</span><span class="p">()</span>
-    <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">text</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span> <span class="o">&lt;</span> <span class="n">min_n_characters</span></div>
+<span class="k">def</span><span class="w"> </span><span class="nf">is_page_empty</span><span class="p">(</span>
+    <span class="n">page</span><span class="p">:</span> <span class="n">PageObject</span><span class="p">,</span> <span class="n">min_n_characters</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">text_only</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether a PDF page has fewer than ``min_n_characters`` characters of text, and</span>
+<span class="sd">    no image or drawing either.</span>
+
+<span class="sd">    A scanned page has no text that can be read, but it is not empty. The scan of a blank</span>
+<span class="sd">    sheet is an image like any other, so it is not empty either. Text that is there but</span>
+<span class="sd">    reads as nothing but spaces does not count. With ``text_only=True``</span>
+<span class="sd">    images and drawings are not looked at.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">page</span><span class="o">.</span><span class="n">extract_text</span><span class="p">()</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span> <span class="o">&gt;=</span> <span class="n">min_n_characters</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="k">return</span> <span class="n">text_only</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">has_graphics</span><span class="p">(</span><span class="n">page</span><span class="p">)</span></div>
 
 
 
@@ -825,7 +966,12 @@ window.runMermaid = runMermaid;</script>
     <span class="n">page_is_empty</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">suppress_warnings</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
 <span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Remove empty pages from a PDF file."""</span>
+<span class="w">    </span><span class="sd">"""Remove empty pages from a PDF file: those with no text, image or drawing.</span>
+
+<span class="sd">    ``page_is_empty`` decides which pages go; the default is :func:`is_page_empty`. To</span>
+<span class="sd">    remove every page without text, pictures included, pass</span>
+<span class="sd">    ``functools.partial(is_page_empty, text_only=True)``.</span>
+<span class="sd">    """</span>
 
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">pages</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="n">output_path</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">filepath</span> <span class="o">=</span> <span class="n">pages</span>

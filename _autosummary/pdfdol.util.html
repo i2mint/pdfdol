@@ -44,7 +44,7 @@
   <link rel=preload as=script href="../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
 <link rel=preload as=script href="../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="../_static/documentation_options.js?v=05fb4756"></script>
+    <script src="../_static/documentation_options.js?v=a183c34f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.42" />
+  <meta name="docsearch:version" content="0.1.43" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -413,11 +413,14 @@
 <tr class="row-even"><td><p><a class="reference internal" href="#pdfdol.util.filter_suffixes_any_case" title="pdfdol.util.filter_suffixes_any_case"><code class="xref py py-obj docutils literal notranslate"><span class="pre">filter_suffixes_any_case</span></code></a>(*suffixes)</p></td>
 <td><p>Make a function that keeps the keys of a mapping that end with one of <code class="docutils literal notranslate"><span class="pre">suffixes</span></code>, in any case.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#pdfdol.util.is_page_empty" title="pdfdol.util.is_page_empty"><code class="xref py py-obj docutils literal notranslate"><span class="pre">is_page_empty</span></code></a>(page[, min_n_characters])</p></td>
-<td><p>Check if a PDF page is empty.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pdfdol.util.has_graphics" title="pdfdol.util.has_graphics"><code class="xref py py-obj docutils literal notranslate"><span class="pre">has_graphics</span></code></a>(page)</p></td>
+<td><p>Whether a page shows something else than text: an image, a drawing, or an annotation other than a link (a signature, a stamp, handwriting).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#pdfdol.util.remove_empty_pages" title="pdfdol.util.remove_empty_pages"><code class="xref py py-obj docutils literal notranslate"><span class="pre">remove_empty_pages</span></code></a>(pages[, output_path, ...])</p></td>
-<td><p>Remove empty pages from a PDF file.</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#pdfdol.util.is_page_empty" title="pdfdol.util.is_page_empty"><code class="xref py py-obj docutils literal notranslate"><span class="pre">is_page_empty</span></code></a>(page[, min_n_characters, ...])</p></td>
+<td><p>Whether a PDF page has fewer than <code class="docutils literal notranslate"><span class="pre">min_n_characters</span></code> characters of text, and no image or drawing either.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pdfdol.util.remove_empty_pages" title="pdfdol.util.remove_empty_pages"><code class="xref py py-obj docutils literal notranslate"><span class="pre">remove_empty_pages</span></code></a>(pages[, output_path, ...])</p></td>
+<td><p>Remove empty pages from a PDF file: those with no text, image or drawing.</p></td>
 </tr>
 </tbody>
 </table>
@@ -483,9 +486,27 @@ without a word.</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="pdfdol.util.has_graphics">
+<span class="sig-prename descclassname"><span class="pre">pdfdol.util.</span></span><span class="sig-name descname"><span class="pre">has_graphics</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">page</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pdfdol/util.html#has_graphics"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pdfdol.util.has_graphics" title="Link to this definition">#</a></dt>
+<dd><p>Whether a page shows something else than text: an image, a drawing, or an
+annotation other than a link (a signature, a stamp, handwriting).</p>
+<p>A page too damaged to tell counts as one that does.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="pdfdol.util.is_page_empty">
-<span class="sig-prename descclassname"><span class="pre">pdfdol.util.</span></span><span class="sig-name descname"><span class="pre">is_page_empty</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">page</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_n_characters</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pdfdol/util.html#is_page_empty"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pdfdol.util.is_page_empty" title="Link to this definition">#</a></dt>
-<dd><p>Check if a PDF page is empty.</p>
+<span class="sig-prename descclassname"><span class="pre">pdfdol.util.</span></span><span class="sig-name descname"><span class="pre">is_page_empty</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">page</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_n_characters</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">text_only</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pdfdol/util.html#is_page_empty"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pdfdol.util.is_page_empty" title="Link to this definition">#</a></dt>
+<dd><p>Whether a PDF page has fewer than <code class="docutils literal notranslate"><span class="pre">min_n_characters</span></code> characters of text, and
+no image or drawing either.</p>
+<p>A scanned page has no text that can be read, but it is not empty. The scan of a blank
+sheet is an image like any other, so it is not empty either. Text that is there but
+reads as nothing but spaces does not count. With <code class="docutils literal notranslate"><span class="pre">text_only=True</span></code>
+images and drawings are not looked at.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span></p>
@@ -496,7 +517,10 @@ without a word.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="pdfdol.util.remove_empty_pages">
 <span class="sig-prename descclassname"><span class="pre">pdfdol.util.</span></span><span class="sig-name descname"><span class="pre">remove_empty_pages</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pages</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">page_is_empty</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">suppress_warnings</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pdfdol/util.html#remove_empty_pages"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pdfdol.util.remove_empty_pages" title="Link to this definition">#</a></dt>
-<dd><p>Remove empty pages from a PDF file.</p>
+<dd><p>Remove empty pages from a PDF file: those with no text, image or drawing.</p>
+<p><code class="docutils literal notranslate"><span class="pre">page_is_empty</span></code> decides which pages go; the default is <a class="reference internal" href="#pdfdol.util.is_page_empty" title="pdfdol.util.is_page_empty"><code class="xref py py-func docutils literal notranslate"><span class="pre">is_page_empty()</span></code></a>. To
+remove every page without text, pictures included, pass
+<code class="docutils literal notranslate"><span class="pre">functools.partial(is_page_empty,</span> <span class="pre">text_only=True)</span></code>.</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -554,6 +578,7 @@ without a word.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pdfdol.util.affix_source_if_target_not_given"><code class="docutils literal notranslate"><span class="pre">affix_source_if_target_not_given()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pdfdol.util.ensure_pages"><code class="docutils literal notranslate"><span class="pre">ensure_pages()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pdfdol.util.filter_suffixes_any_case"><code class="docutils literal notranslate"><span class="pre">filter_suffixes_any_case()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pdfdol.util.has_graphics"><code class="docutils literal notranslate"><span class="pre">has_graphics()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pdfdol.util.is_page_empty"><code class="docutils literal notranslate"><span class="pre">is_page_empty()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pdfdol.util.remove_empty_pages"><code class="docutils literal notranslate"><span class="pre">remove_empty_pages()</span></code></a></li>
 </ul>

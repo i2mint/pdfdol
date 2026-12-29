@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-29T20:34:22Z",
+  "built_at": "2026-12-29T20:37:54Z",
   "package": {
     "name": "pdfdol",
-    "version": "0.1.42",
+    "version": "0.1.43",
     "display_name": "pdfdol",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "8cb8e6f6cebbb2ae02d313d630e86e0508504fc5",
-    "short_commit": "8cb8e6f",
+    "commit": "8c9f5c8485fda82e067e665e03a224f978dad3f5",
+    "short_commit": "8c9f5c8",
     "branch": "master",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/i2mint/pdfdol",
-    "commit_url": "https://github.com/i2mint/pdfdol/commit/8cb8e6f6cebbb2ae02d313d630e86e0508504fc5",
+    "commit_url": "https://github.com/i2mint/pdfdol/commit/8c9f5c8485fda82e067e665e03a224f978dad3f5",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "i2mint/pdfdol",
-    "sha": "8cb8e6f6cebbb2ae02d313d630e86e0508504fc5",
+    "sha": "8c9f5c8485fda82e067e665e03a224f978dad3f5",
     "sha_in_history": true,
     "ref": "refs/heads/master",
     "ref_name": "master",
-    "run_id": "52607980787",
-    "run_url": "https://github.com/i2mint/pdfdol/actions/runs/52607980787",
+    "run_id": "52608601867",
+    "run_url": "https://github.com/i2mint/pdfdol/actions/runs/52608601867",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -56,15 +56,15 @@
   },
   "site": {
     "modules_documented": 10,
-    "objects_documented": 61
+    "objects_documented": 62
   },
   "pypi": {
     "checked": true,
-    "latest": "0.1.42",
+    "latest": "0.1.43",
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/i2mint/pdfdol && cd pdfdol\ngit checkout 8cb8e6f6cebbb2ae02d313d630e86e0508504fc5\npip install \"epythet==0.2.36\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/i2mint/pdfdol && cd pdfdol\ngit checkout 8c9f5c8485fda82e067e665e03a224f978dad3f5\npip install \"epythet==0.2.36\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,

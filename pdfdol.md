@@ -1,4 +1,4 @@
-> built 2026-12-29 20:34 UTC from 8cb8e6f (master) · pdfdol 0.1.42. Details: build_info.json
+> built 2026-12-29 20:37 UTC from 8c9f5c8 (master) · pdfdol 0.1.43. Details: build_info.json
 
 # index.html.md
 
@@ -1320,13 +1320,14 @@ Utils for pdfdol
 
 ### Functions
 
-| [`add_affix`](_autosummary/pdfdol.util.html.md#pdfdol.util.add_affix)(string, \*[, prefix, suffix])       | Add a suffix and/or prefix to a filepath.                                                      |
-|------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------|
-| [`affix_source_if_target_not_given`](_autosummary/pdfdol.util.html.md#pdfdol.util.affix_source_if_target_not_given)(src[, ...])  | If target is None, affix the source filepath and return it.                                    |
-| [`ensure_pages`](_autosummary/pdfdol.util.html.md#pdfdol.util.ensure_pages)(pages)                           | Ensure that pages are given as a sequence of PageObject objects.                               |
-| [`filter_suffixes_any_case`](_autosummary/pdfdol.util.html.md#pdfdol.util.filter_suffixes_any_case)(\*suffixes)          | Make a function that keeps the keys of a mapping that end with one of `suffixes`, in any case. |
-| [`is_page_empty`](_autosummary/pdfdol.util.html.md#pdfdol.util.is_page_empty)(page[, min_n_characters])       | Check if a PDF page is empty.                                                                  |
-| [`remove_empty_pages`](_autosummary/pdfdol.util.html.md#pdfdol.util.remove_empty_pages)(pages[, output_path, ...]) | Remove empty pages from a PDF file.                                                            |
+| [`add_affix`](_autosummary/pdfdol.util.html.md#pdfdol.util.add_affix)(string, \*[, prefix, suffix])       | Add a suffix and/or prefix to a filepath.                                                                                                   |
+|------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|
+| [`affix_source_if_target_not_given`](_autosummary/pdfdol.util.html.md#pdfdol.util.affix_source_if_target_not_given)(src[, ...])  | If target is None, affix the source filepath and return it.                                                                                 |
+| [`ensure_pages`](_autosummary/pdfdol.util.html.md#pdfdol.util.ensure_pages)(pages)                           | Ensure that pages are given as a sequence of PageObject objects.                                                                            |
+| [`filter_suffixes_any_case`](_autosummary/pdfdol.util.html.md#pdfdol.util.filter_suffixes_any_case)(\*suffixes)          | Make a function that keeps the keys of a mapping that end with one of `suffixes`, in any case.                                              |
+| [`has_graphics`](_autosummary/pdfdol.util.html.md#pdfdol.util.has_graphics)(page)                            | Whether a page shows something else than text: an image, a drawing, or an annotation other than a link (a signature, a stamp, handwriting). |
+| [`is_page_empty`](_autosummary/pdfdol.util.html.md#pdfdol.util.is_page_empty)(page[, min_n_characters, ...])  | Whether a PDF page has fewer than `min_n_characters` characters of text, and no image or drawing either.                                    |
+| [`remove_empty_pages`](_autosummary/pdfdol.util.html.md#pdfdol.util.remove_empty_pages)(pages[, output_path, ...]) | Remove empty pages from a PDF file: those with no text, image or drawing.                                                                   |
 
 ### pdfdol.util.add_affix(string, `*`, prefix=None, suffix=None)
 
@@ -1376,16 +1377,36 @@ without a word.
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)
 
-### pdfdol.util.is_page_empty(page, min_n_characters=1)
+### pdfdol.util.has_graphics(page)
 
-Check if a PDF page is empty.
+Whether a page shows something else than text: an image, a drawing, or an
+annotation other than a link (a signature, a stamp, handwriting).
+
+A page too damaged to tell counts as one that does.
+
+* **Return type:**
+  [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
+
+### pdfdol.util.is_page_empty(page, min_n_characters=1, `*`, text_only=False)
+
+Whether a PDF page has fewer than `min_n_characters` characters of text, and
+no image or drawing either.
+
+A scanned page has no text that can be read, but it is not empty. The scan of a blank
+sheet is an image like any other, so it is not empty either. Text that is there but
+reads as nothing but spaces does not count. With `text_only=True`
+images and drawings are not looked at.
 
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
 ### pdfdol.util.remove_empty_pages(pages, output_path=None, `*`, page_is_empty=None, suppress_warnings=True)
 
-Remove empty pages from a PDF file.
+Remove empty pages from a PDF file: those with no text, image or drawing.
+
+`page_is_empty` decides which pages go; the default is [`is_page_empty()`](_autosummary/pdfdol.util.html.md#pdfdol.util.is_page_empty). To
+remove every page without text, pictures included, pass
+`functools.partial(is_page_empty, text_only=True)`.
 
 
 # ai-agents.html.md
@@ -1442,7 +1463,7 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-29 20:34 UTC** from commit 8cb8e6f on branch master, for **pdfdol 0.1.42** (from pyproject.toml).
+This documentation was built on **2026-12-29 20:37 UTC** from commit 8c9f5c8 on branch master, for **pdfdol 0.1.43** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -1451,7 +1472,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 8cb8e6f6cebbb2ae02d313d630e86e0508504fc5 |
+| Commit              | 8c9f5c8485fda82e067e665e03a224f978dad3f5 |
 | Branch              | master                                   |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -1462,9 +1483,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/pdfdol                                                                 |
-| Run          | 52607980787                                                                   |
+| Run          | 52608601867                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 8cb8e6f6cebbb2ae02d313d630e86e0508504fc5 (in the history of the built commit) |
+| Event commit | 8c9f5c8485fda82e067e665e03a224f978dad3f5 (in the history of the built commit) |
 
 ## Tools
 
@@ -1489,13 +1510,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.1.42, the same as the documented version.
+Latest release: 0.1.43, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/pdfdol && cd pdfdol
-git checkout 8cb8e6f6cebbb2ae02d313d630e86e0508504fc5
+git checkout 8c9f5c8485fda82e067e665e03a224f978dad3f5
 pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
