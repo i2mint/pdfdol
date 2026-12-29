@@ -26,22 +26,22 @@
     </style>
   </noscript>
   
-  <!-- Loaded before other Sphinx assets -->
-  <link href="../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
-<link href="../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+  
+  <link href="../../_static/styles/theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
 
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
     <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../../_static/epythet.css?v=8f815a76" />
   
-  <!-- So that users can add custom icons -->
-  <script defer src="../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
-  <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
-<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+  
+  <script defer src="../../_static/scripts/fontawesome.js?digest=366ec14ee10bffa6bf17"></script>
+  
+  <link rel=preload as=script href="../../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
+<link rel=preload as=script href="../../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="../../_static/documentation_options.js?v=3203cd3c"></script>
+    <script src="../../_static/documentation_options.js?v=05fb4756"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.41" />
+  <meta name="docsearch:version" content="0.1.42" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -433,7 +433,8 @@ window.runMermaid = runMermaid;</script>
   
   
   
-  <dialog id="pst-search-dialog">
+  
+  <dialog id="pst-search-dialog" tabindex="-1">
     
 <form class="bd-search d-flex align-items-center"
       action="../../search.html"
@@ -448,7 +449,7 @@ window.runMermaid = runMermaid;</script>
          autocorrect="off"
          autocapitalize="off"
          spellcheck="false"/>
-  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+  <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
 </form>
   </dialog>
 
@@ -517,10 +518,10 @@ window.runMermaid = runMermaid;</script>
         <div class="navbar-item navbar-persistent--container">
           
 
-<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
- <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+ <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
 </button>
         </div>
       
@@ -562,10 +563,10 @@ window.runMermaid = runMermaid;</script>
   
     <div class="navbar-persistent--mobile">
 
-<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
- <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+ <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
 </button>
     </div>
   
@@ -719,6 +720,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
@@ -995,6 +997,40 @@ window.runMermaid = runMermaid;</script>
 <span class="n">SrcKind</span> <span class="o">=</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"url"</span><span class="p">,</span> <span class="s2">"html"</span><span class="p">,</span> <span class="s2">"file"</span><span class="p">,</span> <span class="s2">"md"</span><span class="p">,</span> <span class="s2">"markdown"</span><span class="p">,</span> <span class="s2">"text"</span><span class="p">,</span> <span class="s2">"image"</span><span class="p">,</span> <span class="s2">"ebook"</span><span class="p">]</span>
 
 
+<span class="c1"># How the bytes of the usual image formats start</span>
+<span class="n">_IMAGE_SIGNATURES</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
+    <span class="sa">rb</span><span class="s2">"\x89PNG\r\n\x1a\n"</span>
+    <span class="sa">rb</span><span class="s2">"|\xff\xd8\xff"</span>  <span class="c1"># JPEG</span>
+    <span class="sa">rb</span><span class="s2">"|GIF8[79]a"</span>
+    <span class="sa">rb</span><span class="s2">"|BM.</span><span class="si">{4}</span><span class="s2">\x00</span><span class="si">{4}</span><span class="s2">"</span>  <span class="c1"># BMP: the file's size, then a reserved zero</span>
+    <span class="sa">rb</span><span class="s2">"|II[*+]\x00|MM\x00[*+]"</span>  <span class="c1"># TIFF, BigTIFF</span>
+    <span class="sa">rb</span><span class="s2">"|RIFF.</span><span class="si">{4}</span><span class="s2">WEBP"</span><span class="p">,</span>
+    <span class="n">re</span><span class="o">.</span><span class="n">DOTALL</span><span class="p">,</span>
+<span class="p">)</span>
+
+
+<span class="c1"># Other formats that Pillow is asked about. Not all it knows: it takes PostScript and some</span>
+<span class="c1"># random bytes for images too.</span>
+<span class="n">_OTHER_IMAGE_FORMATS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"PPM"</span><span class="p">,</span> <span class="s2">"SGI"</span><span class="p">,</span> <span class="s2">"SUN"</span><span class="p">,</span> <span class="s2">"XBM"</span><span class="p">,</span> <span class="s2">"JPEG2000"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_is_image_bytes</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether ``data`` is an image: by how it starts (so also when it is cut</span>
+<span class="sd">    short), else by asking Pillow.</span>
+
+<span class="sd">    &gt;&gt;&gt; _is_image_bytes(b"GIF89a..."), _is_image_bytes(b"GIF is a format")</span>
+<span class="sd">    (True, False)</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">_IMAGE_SIGNATURES</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">True</span>
+    <span class="k">with</span> <span class="n">suppress</span><span class="p">(</span><span class="ne">Exception</span><span class="p">):</span>  <span class="c1"># Pillow raises many kinds of errors on what it cannot read</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">PIL</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span>
+
+        <span class="k">with</span> <span class="n">Image</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">(</span><span class="n">data</span><span class="p">),</span> <span class="n">formats</span><span class="o">=</span><span class="n">_OTHER_IMAGE_FORMATS</span><span class="p">):</span>
+            <span class="k">return</span> <span class="kc">True</span>
+    <span class="k">return</span> <span class="kc">False</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_resolve_src_kind</span><span class="p">(</span><span class="n">src</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SrcKind</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Heuristically determine the kind of source provided.</span>
@@ -1027,16 +1063,7 @@ window.runMermaid = runMermaid;</script>
         <span class="k">if</span> <span class="n">src</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="sa">b</span><span class="s2">"%PDF"</span><span class="p">):</span>
             <span class="k">return</span> <span class="s2">"file"</span>  <span class="c1"># treat as PDF file bytes</span>
 
-        <span class="c1"># try to quickly detect image bytes</span>
-        <span class="k">try</span><span class="p">:</span>
-            <span class="kn">import</span><span class="w"> </span><span class="nn">imghdr</span>
-
-            <span class="k">if</span> <span class="n">imghdr</span><span class="o">.</span><span class="n">what</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">src</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="k">return</span> <span class="s2">"image"</span>
-        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
-            <span class="k">pass</span>
-        <span class="c1"># fallback to text</span>
-        <span class="k">return</span> <span class="s2">"text"</span>
+        <span class="k">return</span> <span class="s2">"image"</span> <span class="k">if</span> <span class="n">_is_image_bytes</span><span class="p">(</span><span class="n">src</span><span class="p">)</span> <span class="k">else</span> <span class="s2">"text"</span>
 
     <span class="n">s</span> <span class="o">=</span> <span class="n">src</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
     <span class="k">if</span> <span class="n">s</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"http://"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">s</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"https://"</span><span class="p">):</span>
@@ -1149,6 +1176,48 @@ window.runMermaid = runMermaid;</script>
     <span class="p">}</span>
 <span class="p">}</span>
 
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_option_name</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The name of a wkhtmltopdf option as pdfkit reads it: any case, dashes or not."""</span>
+    <span class="k">return</span> <span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">removeprefix</span><span class="p">(</span><span class="s2">"--"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_options_set_by_page</span><span class="p">(</span><span class="n">page</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">configuration</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The names of the options in the ``&lt;meta name="pdfkit-..."&gt;`` tags of a page."""</span>
+    <span class="n">prefix</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">configuration</span><span class="p">,</span> <span class="s2">"meta_tag_prefix"</span><span class="p">,</span> <span class="s2">"pdfkit-"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="sa">f</span><span class="s2">"""&lt;meta [^&gt;]*name=["']</span><span class="si">{</span><span class="n">re</span><span class="o">.</span><span class="n">escape</span><span class="p">(</span><span class="n">prefix</span><span class="p">)</span><span class="si">}</span><span class="s2">([^"']*)"""</span><span class="p">,</span> <span class="n">page</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_with_default_options</span><span class="p">(</span><span class="n">options</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">set_by_page</span><span class="o">=</span><span class="p">())</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The default wkhtmltopdf options, with ``options`` over them.</span>
+
+<span class="sd">    &gt;&gt;&gt; options = _with_default_options({"--Page-Size": "Letter", "margin-top": None})</span>
+<span class="sd">    &gt;&gt;&gt; options["encoding"], options["--Page-Size"]</span>
+<span class="sd">    ('UTF-8', 'Letter')</span>
+
+<span class="sd">    ``None`` leaves a default out. So does an option that the page itself sets</span>
+<span class="sd">    (``set_by_page``); and with a header or a footer, wkhtmltopdf is left to fit the</span>
+<span class="sd">    margin to it.</span>
+
+<span class="sd">    &gt;&gt;&gt; [name in options for name in ("page-size", "margin-top", "margin-left")]</span>
+<span class="sd">    [False, False, True]</span>
+<span class="sd">    &gt;&gt;&gt; "margin-bottom" in _with_default_options({"footer-html": "foot.html"})</span>
+<span class="sd">    False</span>
+<span class="sd">    """</span>
+    <span class="n">defaults</span> <span class="o">=</span> <span class="n">dflt_pdfkit_kwargs</span><span class="p">[</span><span class="s2">"options"</span><span class="p">]</span>
+    <span class="n">options</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">options</span> <span class="ow">or</span> <span class="p">{})</span>
+    <span class="n">given</span> <span class="o">=</span> <span class="p">{</span><span class="n">_option_name</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="o">*</span><span class="n">options</span><span class="p">,</span> <span class="o">*</span><span class="n">set_by_page</span><span class="p">)}</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"header-"</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">given</span><span class="p">):</span>
+        <span class="n">given</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">"margin-top"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"footer-"</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">given</span><span class="p">):</span>
+        <span class="n">given</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">"margin-bottom"</span><span class="p">)</span>
+    <span class="n">kept</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">value</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">defaults</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">given</span><span class="p">}</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">options</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">_option_name</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">defaults</span><span class="p">:</span>
+            <span class="n">kept</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span>
+    <span class="k">return</span> <span class="n">kept</span>
+
+
 <span class="n">dflt_markdown_kwargs</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"extensions"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"extra"</span><span class="p">,</span> <span class="s2">"tables"</span><span class="p">),</span>
 <span class="p">}</span>
@@ -1161,8 +1230,6 @@ window.runMermaid = runMermaid;</script>
     <span class="n">markdown_extensions</span><span class="o">=</span><span class="n">dflt_markdown_kwargs</span><span class="p">,</span>
     <span class="o">**</span><span class="n">pdfkit_kwargs</span><span class="p">,</span>
 <span class="p">):</span>
-    <span class="n">pdfkit_kwargs</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">dflt_pdfkit_kwargs</span><span class="p">,</span> <span class="o">**</span><span class="n">pdfkit_kwargs</span><span class="p">}</span>
-
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">md_src</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">md_src</span><span class="p">):</span>
         <span class="n">md_file</span> <span class="o">=</span> <span class="n">md_src</span>
         <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">md_file</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
@@ -1170,6 +1237,11 @@ window.runMermaid = runMermaid;</script>
 
     <span class="c1"># Convert Markdown to HTML</span>
     <span class="n">html_text</span> <span class="o">=</span> <span class="n">markdown</span><span class="o">.</span><span class="n">markdown</span><span class="p">(</span><span class="n">md_src</span><span class="p">,</span> <span class="o">**</span><span class="n">dflt_markdown_kwargs</span><span class="p">)</span>
+    <span class="n">options</span> <span class="o">=</span> <span class="n">_with_default_options</span><span class="p">(</span>
+        <span class="n">pdfkit_kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"options"</span><span class="p">),</span>
+        <span class="n">set_by_page</span><span class="o">=</span><span class="n">_options_set_by_page</span><span class="p">(</span><span class="n">html_text</span><span class="p">,</span> <span class="n">pdfkit_kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"configuration"</span><span class="p">)),</span>
+    <span class="p">)</span>
+    <span class="n">pdfkit_kwargs</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">dflt_pdfkit_kwargs</span><span class="p">,</span> <span class="o">**</span><span class="n">pdfkit_kwargs</span><span class="p">,</span> <span class="s2">"options"</span><span class="p">:</span> <span class="n">options</span><span class="p">}</span>
 
     <span class="k">if</span> <span class="ow">not</span> <span class="nb">callable</span><span class="p">(</span><span class="n">egress</span><span class="p">):</span>
         <span class="n">pdf_target</span> <span class="o">=</span> <span class="n">egress</span>
@@ -1177,7 +1249,7 @@ window.runMermaid = runMermaid;</script>
     <span class="k">else</span><span class="p">:</span>
         <span class="c1"># if egress is a function, we'll get the bytes for the PDF</span>
         <span class="c1"># and apply egress to them</span>
-        <span class="n">pdf_bytes</span> <span class="o">=</span> <span class="n">pdfkit</span><span class="o">.</span><span class="n">from_string</span><span class="p">(</span><span class="n">html_text</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="n">pdf_bytes</span> <span class="o">=</span> <span class="n">pdfkit</span><span class="o">.</span><span class="n">from_string</span><span class="p">(</span><span class="n">html_text</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">pdfkit_kwargs</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">egress</span><span class="p">(</span><span class="n">pdf_bytes</span><span class="p">)</span>
 
 
@@ -1236,7 +1308,9 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">            for the screen (grid, flex, sticky headers, scripts) with headless Chromium,</span>
 <span class="sd">            then check the result for overlapping text. Applies to url/html/file sources;</span>
 <span class="sd">            extra keyword arguments go to ``pdfdol.chromium.html_to_pdf_w_chromium``.</span>
-<span class="sd">        options: (optional) dict with wkhtmltopdf options, with or w/o '--'</span>
+<span class="sd">        options: (optional) dict with wkhtmltopdf options, with or w/o '--'. They are added</span>
+<span class="sd">            to the defaults (``dflt_pdfkit_kwargs``: UTF-8, A4, margins of 10 mm) and win</span>
+<span class="sd">            over them; ``None`` leaves a default out.</span>
 <span class="sd">        toc: (optional) dict with toc-specific wkhtmltopdf options, with or w/o '--'</span>
 <span class="sd">        cover: (optional) string with url/filename with a cover html page</span>
 <span class="sd">        css: (optional) string with path to css file which will be added to a single input file</span>
@@ -1281,7 +1355,7 @@ window.runMermaid = runMermaid;</script>
 
     <span class="n">_kwargs</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span>
         <span class="n">dflt_pdfkit_kwargs</span><span class="p">,</span>
-        <span class="n">options</span><span class="o">=</span><span class="n">options</span><span class="p">,</span>
+        <span class="n">options</span><span class="o">=</span><span class="n">options</span><span class="p">,</span>  <span class="c1"># the defaults are added below, once the kind is known</span>
         <span class="n">toc</span><span class="o">=</span><span class="n">toc</span><span class="p">,</span>
         <span class="n">cover</span><span class="o">=</span><span class="n">cover</span><span class="p">,</span>
         <span class="n">css</span><span class="o">=</span><span class="n">css</span><span class="p">,</span>
@@ -1295,6 +1369,14 @@ window.runMermaid = runMermaid;</script>
         <span class="n">src_kind</span> <span class="o">=</span> <span class="n">_resolve_src_kind</span><span class="p">(</span><span class="n">src</span><span class="p">)</span>
     <span class="k">elif</span> <span class="n">src_kind</span> <span class="o">==</span> <span class="s2">"md"</span><span class="p">:</span>
         <span class="n">src_kind</span> <span class="o">=</span> <span class="s2">"markdown"</span>
+
+    <span class="k">if</span> <span class="n">src_kind</span> <span class="o">!=</span> <span class="s2">"markdown"</span><span class="p">:</span>  <span class="c1"># markdown_to_pdf adds them itself</span>
+        <span class="c1"># of the other kinds, pdfkit looks for options in the page of "text" only</span>
+        <span class="n">is_page</span> <span class="o">=</span> <span class="n">src_kind</span> <span class="o">==</span> <span class="s2">"text"</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">src</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span>
+        <span class="n">_kwargs</span><span class="p">[</span><span class="s2">"options"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_with_default_options</span><span class="p">(</span>
+            <span class="n">options</span><span class="p">,</span>
+            <span class="n">set_by_page</span><span class="o">=</span><span class="n">_options_set_by_page</span><span class="p">(</span><span class="n">src</span><span class="p">,</span> <span class="n">configuration</span><span class="p">)</span> <span class="k">if</span> <span class="n">is_page</span> <span class="k">else</span> <span class="p">(),</span>
+        <span class="p">)</span>
 
     <span class="k">if</span> <span class="n">src_kind</span> <span class="o">==</span> <span class="s2">"url"</span><span class="p">:</span>
         <span class="n">_kwargs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span>
@@ -1420,8 +1502,20 @@ window.runMermaid = runMermaid;</script>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_html_to_pdf</span><span class="p">(</span><span class="n">source</span><span class="p">):</span>
-    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="nb">bytes</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The path of an HTML file, or HTML itself, as PDF bytes.</span>
+
+<span class="sd">    Text that names a file is taken for its path, so give content as bytes when in doubt.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="p">(</span><span class="nb">bytes</span><span class="p">,</span> <span class="nb">bytearray</span><span class="p">)):</span>
         <span class="n">source</span> <span class="o">=</span> <span class="n">source</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">any_to_pdf_bytes</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">src_kind</span><span class="o">=</span><span class="s2">"html"</span><span class="p">)</span>
+    <span class="n">is_path</span> <span class="o">=</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span>
+    <span class="n">source</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">fspath</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">source</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">any_to_pdf_bytes</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">src_kind</span><span class="o">=</span><span class="s2">"file"</span><span class="p">)</span>
+    <span class="n">looks_like_path</span> <span class="o">=</span> <span class="s2">"&lt;"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">source</span> <span class="ow">and</span> <span class="n">source</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">endswith</span><span class="p">((</span><span class="s2">".html"</span><span class="p">,</span> <span class="s2">".htm"</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">is_path</span> <span class="ow">or</span> <span class="n">looks_like_path</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"No such HTML file: </span><span class="si">{</span><span class="n">source</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">any_to_pdf_bytes</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">src_kind</span><span class="o">=</span><span class="s2">"html"</span><span class="p">)</span>
 
 
@@ -1931,9 +2025,9 @@ window.runMermaid = runMermaid;</script>
     </div>
   </div>
   
-  <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
-<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+  
+  <script defer src="../../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -1945,7 +2039,7 @@ window.runMermaid = runMermaid;</script>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.26.0.
 </p></div>
       
     </div>

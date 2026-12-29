@@ -5,19 +5,17 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-12-23 14:48 UTC** from commit <a href="https://github.com/i2mint/pdfdol/commit/665be03068a17d5dfbabdd1e39ca881235db741e"><code>665be03</code></a> on branch <code>master</code>, for **pdfdol 0.1.41** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-29 20:34 UTC** from commit <a href="https://github.com/i2mint/pdfdol/commit/8cb8e6f6cebbb2ae02d313d630e86e0508504fc5"><code>8cb8e6f</code></a> on branch <code>master</code>, for **pdfdol 0.1.42** (from <code>pyproject.toml</code>).
 
-:::{warning}
-The documentation and the package may be misaligned:
-
-- The documented version (0.1.41) is behind the latest release on PyPI (0.1.42): `pip install pdfdol` gives newer code than these docs describe.
+:::{note}
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 :::
 
 ## Source
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/i2mint/pdfdol/commit/665be03068a17d5dfbabdd1e39ca881235db741e"><code>665be03068a17d5dfbabdd1e39ca881235db741e</code></a> |
+| Commit | <a href="https://github.com/i2mint/pdfdol/commit/8cb8e6f6cebbb2ae02d313d630e86e0508504fc5"><code>8cb8e6f6cebbb2ae02d313d630e86e0508504fc5</code></a> |
 | Branch | <code>master</code> |
 | Tags at this commit | none |
 | Working tree | clean |
@@ -28,15 +26,15 @@ The documentation and the package may be misaligned:
 | | |
 |---|---|
 | Repository | <code>i2mint/pdfdol</code> |
-| Run | <a href="https://github.com/i2mint/pdfdol/actions/runs/51360123137">51360123137</a> |
+| Run | <a href="https://github.com/i2mint/pdfdol/actions/runs/52607980787">52607980787</a> |
 | Ref | <code>refs/heads/master</code> |
-| Event commit | <code>665be03068a17d5dfbabdd1e39ca881235db741e</code> (in the history of the built commit) |
+| Event commit | <code>8cb8e6f6cebbb2ae02d313d630e86e0508504fc5</code> (in the history of the built commit) |
 
 ## Tools
 
 | | |
 |---|---|
-| epythet | 0.2.26 |
+| epythet | 0.2.36 |
 | Sphinx | 9.1.1 |
 | docutils | 0.22.4 |
 | Python | 3.12.16 |
@@ -55,14 +53,14 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/pdfdol/0.1.42/">0.1.42</a>, newer than the documented version (0.1.41).
+Latest release: <a href="https://pypi.org/project/pdfdol/0.1.42/">0.1.42</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/pdfdol && cd pdfdol
-git checkout 665be03068a17d5dfbabdd1e39ca881235db741e
-pip install "epythet==0.2.26"
+git checkout 8cb8e6f6cebbb2ae02d313d630e86e0508504fc5
+pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

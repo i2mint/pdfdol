@@ -221,7 +221,9 @@ If not provided, it is determined heuristically using \_resolve_src_kind.
     for the screen (grid, flex, sticky headers, scripts) with headless Chromium,
     then check the result for overlapping text. Applies to url/html/file sources;
     extra keyword arguments go to `pdfdol.chromium.html_to_pdf_w_chromium`.
-  * **options** – (optional) dict with wkhtmltopdf options, with or w/o ‘–’
+  * **options** – (optional) dict with wkhtmltopdf options, with or w/o ‘–’. They are added
+    to the defaults (`dflt_pdfkit_kwargs`: UTF-8, A4, margins of 10 mm) and win
+    over them; `None` leaves a default out.
   * **toc** – (optional) dict with toc-specific wkhtmltopdf options, with or w/o ‘–’
   * **cover** – (optional) string with url/filename with a cover html page
   * **css** – (optional) string with path to css file which will be added to a single input file

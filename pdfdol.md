@@ -1,4 +1,4 @@
-> built 2026-12-23 14:48 UTC from 665be03 (master) · pdfdol 0.1.41. Details: build_info.json
+> built 2026-12-29 20:34 UTC from 8cb8e6f (master) · pdfdol 0.1.42. Details: build_info.json
 
 # index.html.md
 
@@ -1185,7 +1185,9 @@ If not provided, it is determined heuristically using \_resolve_src_kind.
     for the screen (grid, flex, sticky headers, scripts) with headless Chromium,
     then check the result for overlapping text. Applies to url/html/file sources;
     extra keyword arguments go to `pdfdol.chromium.html_to_pdf_w_chromium`.
-  * **options** – (optional) dict with wkhtmltopdf options, with or w/o ‘–’
+  * **options** – (optional) dict with wkhtmltopdf options, with or w/o ‘–’. They are added
+    to the defaults (`dflt_pdfkit_kwargs`: UTF-8, A4, margins of 10 mm) and win
+    over them; `None` leaves a default out.
   * **toc** – (optional) dict with toc-specific wkhtmltopdf options, with or w/o ‘–’
   * **cover** – (optional) string with url/filename with a cover html page
   * **css** – (optional) string with path to css file which will be added to a single input file
@@ -1440,18 +1442,16 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-23 14:48 UTC** from commit 665be03 on branch master, for **pdfdol 0.1.41** (from pyproject.toml).
+This documentation was built on **2026-12-29 20:34 UTC** from commit 8cb8e6f on branch master, for **pdfdol 0.1.42** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.1.41) is behind the latest release on PyPI (0.1.42): `pip install pdfdol` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 665be03068a17d5dfbabdd1e39ca881235db741e |
+| Commit              | 8cb8e6f6cebbb2ae02d313d630e86e0508504fc5 |
 | Branch              | master                                   |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -1462,15 +1462,15 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/pdfdol                                                                 |
-| Run          | 51360123137                                                                   |
+| Run          | 52607980787                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 665be03068a17d5dfbabdd1e39ca881235db741e (in the history of the built commit) |
+| Event commit | 8cb8e6f6cebbb2ae02d313d630e86e0508504fc5 (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.26  |
+| epythet  | 0.2.36  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -1489,14 +1489,14 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.1.42, newer than the documented version (0.1.41).
+Latest release: 0.1.42, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/pdfdol && cd pdfdol
-git checkout 665be03068a17d5dfbabdd1e39ca881235db741e
-pip install "epythet==0.2.26"
+git checkout 8cb8e6f6cebbb2ae02d313d630e86e0508504fc5
+pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 
