@@ -127,7 +127,7 @@ def _colour_space_name(name, resources):
         return space
     if space[0] == "/ICCBased":
         profile = space[1].get_object()
-        if "/Range" in profile:  # not from 0 to 1: white is somewhere else (Lab)
+        if any(bound not in (0, 1) for bound in profile.get("/Range", ())):  # Lab, say
             return None
         return _ICC_SPACES.get(profile.get("/N"))
     return space[0]
@@ -140,8 +140,8 @@ def _draws_something(content, resources, pdf, *, white=None, visited=None) -> bo
     A colour or an object that cannot be told is taken as visible.
 
     ``white`` says whether the fill and the stroke colours are white at the start.
-    ``visited`` holds the forms already looked at, so that each is read once, however
-    often the page paints it.
+    ``visited`` holds the forms already looked at, so that each is read once for the same
+    resources and colours, however often the page paints it.
     """
     state = dict(white or {"fill": False, "stroke": False})
     visited = {} if visited is None else visited
@@ -150,8 +150,8 @@ def _draws_something(content, resources, pdf, *, white=None, visited=None) -> bo
     for operands, operator in content.operations:
         if operator == b"q":
             saved.append((dict(state), dict(spaces)))
-        elif operator == b"Q" and saved:
-            state, spaces = saved.pop()
+        elif operator == b"Q":  # without its "q", the colours cannot be told
+            state, spaces = saved.pop() if saved else (dict.fromkeys(state, False), {})
         elif operator in _COLOUR_SPACE_OPERATORS:
             what = _COLOUR_SPACE_OPERATORS[operator]
             spaces[what] = _colour_space_name(operands[0], resources)

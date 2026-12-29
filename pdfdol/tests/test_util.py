@@ -116,8 +116,11 @@ def _page_with_annotations(annotations):
     return page
 
 
-def _page_of_forms(forms, content=b"/A Do"):
-    """A page with these forms, ``{name: content}``, which have no resources of their own."""
+def _page_of_forms(forms, content=b"/A Do", *, own=None):
+    """A page with these forms, ``{name: content}``.
+
+    ``own`` gives some of them resources of their own: ``{form: {name: form it means}}``.
+    """
     xobjects = DictionaryObject()
     for name, form_content in forms.items():
         form = DecodedStreamObject()
@@ -126,6 +129,11 @@ def _page_of_forms(forms, content=b"/A Do"):
         form[NameObject("/Subtype")] = NameObject("/Form")
         form[NameObject("/BBox")] = ArrayObject(map(NumberObject, (0, 0, *PAGE)))
         xobjects[NameObject(name)] = form
+    for name, meanings in (own or {}).items():
+        named = {NameObject(n): xobjects[meant] for n, meant in meanings.items()}
+        xobjects[name][NameObject("/Resources")] = DictionaryObject(
+            {NameObject("/XObject"): DictionaryObject(named)}
+        )
     resources = DictionaryObject({NameObject("/XObject"): xobjects})
     return _page(content, resources=resources)
 
@@ -167,6 +175,21 @@ PAGES_WITH_CONTENT = {
     "form in black after the same in white": lambda: _page_of_forms(
         {"/A": FULL_PAGE}, b"q 1 g /A Do Q /A Do"
     ),
+    "stroked form in black after the same in white": lambda: _page_of_forms(
+        {"/A": b"0 0 90 90 re S"}, b"1 g 1 G /A Do 0 G /A Do"
+    ),
+    "form whose names mean something else in another form": lambda: _page_of_forms(
+        {
+            "/P": b"/A Do",
+            "/Q": b"/A Do",
+            "/A": b"/X Do",
+            "/Ink": FULL_PAGE,
+            "/None": b"",
+        },
+        b"/P Do /Q Do",
+        own={"/P": {"/A": "/A", "/X": "/None"}, "/Q": {"/A": "/A", "/X": "/Ink"}},
+    ),
+    "restore without a save": lambda: _page(b"1 g Q " + FULL_PAGE),
     "form in a form, named by the page": lambda: _page_of_forms(
         {"/A": b"/B Do", "/B": FULL_PAGE}
     ),
@@ -194,6 +217,16 @@ EMPTY_PAGES = {
     "white passed on to a form": lambda: _page_of_forms(
         {"/A": FULL_PAGE}, b"1 g /A Do"
     ),
+    "form with a name of its own": lambda: _page_of_forms(
+        {"/A": b"/Y Do", "/Y": FULL_PAGE, "/None": b""}, own={"/A": {"/Y": "/None"}}
+    ),
+    "white after a form in black": lambda: _page_of_forms(
+        {"/A": b"0 g"}, b"1 g /A Do " + FULL_PAGE
+    ),
+    "white background, icc with the usual range": lambda: _page(
+        b"/Cs1 cs 1 1 1 sc " + FULL_PAGE, resources=_icc(3, (0, 1, 0, 1, 0, 1))
+    ),
+    "popup": lambda: _page(b"", annotation="/Popup"),
     "form that paints itself": lambda: _page_of_forms({"/A": b"/A Do"}),
     "link": lambda: _page(b"", annotation="/Link"),
 }
@@ -231,7 +264,7 @@ def test_each_form_is_read_once(monkeypatch):
     monkeypatch.setattr(util, "ContentStream", CountedStream)
     names = [f"/F{i}" for i in range(12)]  # each paints the next one twice
     forms = {a: f"{b} Do {b} Do".encode() for a, b in zip(names, names[1:])}
-    page = _page_of_forms({**forms, names[-1]: b""}, b"/F0 Do")
+    page = _page_of_forms({**forms, names[-1]: b""}, b"/F0 Do /F1 Do /F5 Do")
     assert not util.has_graphics(page)
     assert len(reads) == len(names)
 
